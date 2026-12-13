@@ -1,0 +1,80 @@
+/* =====================================================================
+ * css/agenda.css
+ * Griglia settimanale: intestazione dei giorni, colonna delle ore,
+ * righe di ore e mezz'ore, blocchi degli impegni, trascinamento.
+ * ===================================================================== */
+.ag-testa, .ag-corpo {
+  display: grid;
+  grid-template-columns: var(--col-ore) repeat(7, minmax(0, 1fr));
+}
+
+/* intestazione fissa in alto mentre si scorre */
+.ag-testa {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--carta); border-bottom: 1px solid var(--bordo);
+}
+.ag-angolo { border-right: 1px solid var(--bordo); }
+.ag-giorno-testa {
+  display: flex; align-items: baseline; justify-content: center; gap: 0 5px; flex-wrap: wrap;
+  padding: 6px 2px; border-right: 1px solid var(--bordo); position: relative;
+}
+.gt-nome { text-transform: uppercase; font-size: .75rem; color: var(--testo-tenue); font-weight: 600; }
+.gt-num { font-size: 1.15rem; font-weight: 700; }
+.ag-giorno-testa.festivo .gt-num { color: var(--rosso); }
+.ag-giorno-testa.oggi .gt-num {
+  background: var(--verde); color: #fff; border-radius: 50%; width: 1.9em; height: 1.9em;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.gt-vacanza, .gt-nota { font-size: .8rem; }
+.ag-giorno-testa { cursor: pointer; }
+.ag-giorno-testa:hover { background: #f3f6f4; }
+.gt-festa {
+  flex-basis: 100%; text-align: center; font-size: .68rem; font-weight: 600; color: var(--rosso);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;
+}
+.ag-giorno-testa.festivo .gt-nome { color: var(--rosso); }
+.ag-colonna.festa:not(.oggi) { background-color: #fdf3f2; }
+
+/* corpo: altezza = numero di ore × altezza di un'ora */
+.ag-corpo { height: calc(var(--ore) * var(--px-ora)); background: var(--carta); }
+.ag-ore { position: relative; border-right: 1px solid var(--bordo); }
+.ag-ora, .ag-mezza {
+  position: absolute; right: 6px; transform: translateY(-50%);
+  font-size: .75rem; color: var(--testo-tenue); white-space: nowrap;
+}
+.ag-ora { font-weight: 600; color: #4b5563; }
+.ag-mezza { font-size: .65rem; color: #a0a7b1; }
+.ag-ore > :first-child { transform: none; }
+.ag-ore > :last-child { transform: translateY(-100%); }
+
+.ag-colonna {
+  position: relative; border-right: 1px solid var(--bordo); cursor: pointer;
+  background-image:
+    linear-gradient(to bottom, var(--riga-ora) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--riga-mezza) 1px, transparent 1px);
+  background-size: 100% var(--px-ora), 100% var(--px-ora);
+  background-position: 0 0, 0 calc(var(--px-ora) / 2);
+}
+.ag-colonna.oggi { background-color: var(--oggi); }
+
+.ag-adesso { position: absolute; left: 0; right: 0; height: 2px; background: #e11d48; z-index: 5; pointer-events: none; }
+.ag-adesso::before { content: ""; position: absolute; left: -4px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #e11d48; }
+
+/* blocchi degli impegni */
+.blocco {
+  position: absolute; z-index: 2; border-radius: 6px; padding: 2px 5px; overflow: hidden;
+  font-size: .78rem; line-height: 1.25; min-height: 18px; cursor: grab;
+  box-shadow: 0 1px 2px rgba(0,0,0,.18), inset 0 0 0 1px rgba(255,255,255,.35);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.blocco .b-ora { font-weight: 700; }
+.blocco .b-titolo { font-weight: 500; overflow-wrap: anywhere; }
+.blocco .b-icone { font-size: .7rem; }
+.blocco.corto { white-space: nowrap; text-overflow: ellipsis; padding-top: 0; padding-bottom: 0; }
+.blocco.trascinato { opacity: .3; }
+.blocco.fantasma { z-index: 30; opacity: .92; box-shadow: var(--ombra); cursor: grabbing; outline: 2px dashed #111; }
+.f-dove {
+  position: absolute; left: 50%; top: -26px; transform: translateX(-50%); background: #111; color: #fff;
+  padding: 2px 8px; border-radius: 6px; font-size: .75rem; white-space: nowrap; font-weight: 600;
+}
+.blocco.fantasma { overflow: visible; }

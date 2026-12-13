@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2e9e5b">
+  <title>GC Agenda</title>
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GC Agenda">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/componenti.css">
+  <link rel="stylesheet" href="css/agenda.css">
+  <link rel="stylesheet" href="css/telefono.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marchio">
+      <img src="img/logo.svg" alt="" class="logo">
+      <span class="nome-app">GC Agenda</span>
+    </div>
+    <nav class="navigazione">
+      <button class="btn btn-neutro btn-icona" id="btn-prec" title="Settimana precedente">◀</button>
+      <button class="btn btn-neutro" id="btn-oggi">Oggi</button>
+      <button class="btn btn-neutro btn-icona" id="btn-succ" title="Settimana successiva">▶</button>
+      <h1 id="titolo-settimana"></h1>
+    </nav>
+    <div class="strumenti">
+      <button class="btn btn-neutro" id="btn-data" title="Vai a una data">📅<span class="etichetta"> Vai a data</span></button>
+      <input type="date" id="inp-data" class="data-nascosta" tabindex="-1" aria-hidden="true">
+      <button class="btn btn-neutro" id="btn-importa" title="Importa da file, testo o orario scolastico">📥<span class="etichetta"> Importa</span></button>
+      <button class="btn btn-neutro" id="btn-legenda" title="Legenda e regole">🎨<span class="etichetta"> Legenda</span></button>
+      <button class="btn btn-neutro" id="btn-impostazioni" title="Impostazioni e backup">⚙️<span class="etichetta"> Impostazioni</span></button>
+    </div>
+  </header>
+
+  <main id="agenda" class="agenda"></main>
+
+  <button class="btn btn-verde btn-nuovo" id="btn-nuovo" title="Nuovo impegno">＋ Nuovo</button>
+  <footer class="piede" id="versione"></footer>
+
+  <!-- Ordine: config → core → servizi → dati → ui → avvio -->
+  <script src="js/config.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/date.js"></script>
+  <script src="js/core/archivio.js"></script>
+  <script src="js/core/avvisi.js"></script>
+  <script src="js/core/stato.js"></script>
+  <script src="js/core/installa.js"></script>
+  <script src="js/servizi/categorie.js"></script>
+  <script src="js/servizi/festivita.js"></script>
+  <script src="js/servizi/ricorrenze.js"></script>
+  <script src="js/servizi/affiancamento.js"></script>
+  <script src="js/servizi/impegni.js"></script>
+  <script src="js/servizi/note-giorno.js"></script>
+  <script src="js/servizi/promemoria.js"></script>
+  <script src="js/servizi/ics.js"></script>
+  <script src="js/servizi/riconoscimento.js"></script>
+  <script src="js/servizi/orario.js"></script>
+  <script src="js/dati/backup.js"></script>
+  <script src="js/dati/librerie.js"></script>
+  <script src="js/dati/leggi-immagine.js"></script>
+  <script src="js/dati/leggi-pdf.js"></script>
+  <script src="js/dati/leggi-word.js"></script>
+  <script src="js/dati/leggi-file.js"></script>
+  <script src="js/ui/settimana.js"></script>
+  <script src="js/ui/trascina.js"></script>
+  <script src="js/ui/scheda-impegno.js"></script>
+  <script src="js/ui/note-giorno.js"></script>
+  <script src="js/ui/suoneria.js"></script>
+  <script src="js/ui/orario-scuola.js"></script>
+  <script src="js/ui/importa.js"></script>
+  <script src="js/ui/legenda.js"></script>
+  <script src="js/ui/modifica-legenda.js"></script>
+  <script src="js/ui/impostazioni.js"></script>
+  <script src="js/ui/barra.js"></script>
+  <script src="js/avvio.js"></script>
+</body>
+</html>

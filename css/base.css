@@ -1,0 +1,68 @@
+/* =====================================================================
+ * css/base.css — core 1.0
+ * Colori, caratteri, impaginazione generale (barra in alto, area agenda,
+ * piè di pagina).
+ * ===================================================================== */
+:root {
+  --verde: #2e9e5b;
+  --verde-scuro: #217a45;
+  --rosso: #c0392b;
+  --blu: #2563eb;
+  --testo: #1f2328;
+  --testo-tenue: #6b7280;
+  --sfondo: #f4f6f8;
+  --carta: #ffffff;
+  --bordo: #d9dde3;
+  --riga-ora: #cfd4db;
+  --riga-mezza: #eceef2;
+  --oggi: #eaf7ef;
+  --raggio: 10px;
+  --ombra: 0 6px 24px rgba(15, 23, 42, .18);
+  --px-ora: 60px;
+  --col-ore: 52px;
+  font-size: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--testo);
+  background: var(--sfondo);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---- barra in alto */
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: var(--carta);
+  border-bottom: 1px solid var(--bordo);
+  flex-wrap: wrap;
+}
+.marchio { display: flex; align-items: center; gap: 8px; }
+.logo { width: 36px; height: 36px; }
+.nome-app { font-weight: 700; font-size: 1.1rem; }
+.navigazione { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.navigazione h1 {
+  font-size: 1.05rem; font-weight: 600; margin: 0 0 0 6px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.strumenti { display: flex; gap: 6px; }
+.data-nascosta { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* ---- area agenda e piè di pagina */
+.agenda { flex: 1; overflow: auto; position: relative; }
+.piede {
+  font-size: .75rem; color: var(--testo-tenue); text-align: center;
+  padding: 3px; border-top: 1px solid var(--bordo); background: var(--carta);
+}

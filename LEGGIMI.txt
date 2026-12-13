@@ -1,0 +1,55 @@
+GC AGENDA - come si usa
+=======================
+
+APRIRE L'APP
+- Sul computer: estrai lo ZIP in una cartella (non aprire index.html
+  dall'interno dello ZIP) e apri index.html con un doppio clic.
+- Su tablet e telefono: apri con Chrome https://gianlucacarta89.github.io/gc-agenda/
+  poi menu (tre puntini) > "Installa app" o "Aggiungi a schermata Home".
+  Dopo la prima apertura funziona anche senza internet.
+- Non serve internet e non si installa nulla.
+- Tieni sempre insieme index.html e le cartelle css, js e img.
+
+PRIMA COSA DA FARE
+- Apri Impostazioni (ingranaggio) e aggiungi l'anno scolastico con le vacanze.
+  Serve per far ripetere l'orario della scuola solo nei periodi di lezione.
+
+USO
+- Tocca uno spazio vuoto della griglia per creare un impegno a quell'ora,
+  oppure usa il pulsante verde "+ Nuovo".
+- Tocca un impegno per modificarlo, spostarlo o eliminarlo.
+- Tocca il nome di un giorno (es. MAR 15) per scrivere le note di quel giorno.
+- Per spostarlo trascinandolo: sul tablet tieni premuto un attimo, poi trascina.
+- La Legenda spiega colori e regole.
+
+IMPORTARE APPUNTAMENTI (serve internet per leggere i file)
+- Pulsante "Importa": scegli un PDF, un Word (.docx), una foto, un file .ics,
+  oppure incolla il testo di un'email o di una circolare.
+- L'app propone gli appuntamenti trovati: controllali, correggili e togli la
+  spunta a quelli che non vuoi. Poi "Aggiungi in agenda".
+- La prima lettura di una foto scarica i dati della lingua italiana (qualche MB).
+
+ORARIO SCOLASTICO
+- Importa > "Orario scolastico" (o Impostazioni > "Orario scolastico").
+- Scegli la scuola, scrivi le classi nella griglia o "Riempi da foto, PDF o Word",
+  controlla e salva. Le lezioni si ripetono ogni settimana nei periodi di scuola.
+- Se l'orario cambia, riaprilo, metti la data "Valido dal", modifica e salva.
+
+PROMEMORIA
+- Nella scheda di un impegno: spunta "Suoneria" e scegli il preavviso.
+- La suoneria suona solo se l'app e' aperta e il dispositivo acceso.
+  Dopo l'apertura, tocca una volta la pagina: il browser lo chiede per far suonare.
+- Per gli impegni importanti usa anche "Aggiungi al calendario del telefono":
+  scarica un file .ics; aprilo e scegli Google Calendar. Il calendario avvisa sempre.
+- Impostazioni > "Prova suoneria" per controllare il volume.
+
+DOVE SONO I DATI
+- I dati restano nel browser di questo dispositivo (non vanno su internet).
+- Ogni dispositivo ha i suoi dati: tablet, telefono e PC non si sincronizzano da soli.
+- Se cancelli i dati di navigazione del browser, cancelli anche l'agenda.
+
+BACKUP
+- Impostazioni > "Esporta backup": scarica un file .json con tutto.
+- Per copiare i dati su un altro dispositivo: esporta qui, poi su quello
+  apri Impostazioni > "Importa backup" e scegli il file.
+- Fai un backup ogni tanto e conservalo (es. su Google Drive).

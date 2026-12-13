@@ -1,0 +1,45 @@
+/* =====================================================================
+ * css/telefono.css
+ * Adattamenti per schermi piccoli. Il tablet (da 700 px) usa la vista
+ * normale; sotto i 700 px la barra si compatta; sotto i 480 px la
+ * settimana resta intera ma con colonne strette e testi ridotti.
+ * ===================================================================== */
+@media (max-width: 900px) {
+  .strumenti .etichetta { display: none; }
+}
+
+@media (max-width: 760px) {
+  .imp-campi { grid-template-columns: 1fr 1fr 1fr; }
+  .imp-campi select { grid-column: 1 / -1; }
+}
+
+@media (max-width: 700px) {
+  :root { --col-ore: 40px; --px-ora: 52px; }
+  .barra { gap: 6px; padding: 6px 8px; }
+  .nome-app { display: none; }
+  .logo { width: 30px; height: 30px; }
+  .navigazione { order: 3; flex-basis: 100%; }
+  .marchio { order: 1; }
+  .strumenti { order: 2; margin-left: auto; }
+  .btn { min-height: 38px; padding: 6px 10px; }
+  .ag-mezza { display: none; }
+}
+
+@media (max-width: 480px) {
+  :root { --col-ore: 34px; --px-ora: 48px; }
+  .navigazione h1 { font-size: .95rem; }
+  .ag-giorno-testa { flex-direction: column; align-items: center; gap: 0; padding: 4px 0; }
+  .gt-nome { font-size: .65rem; }
+  .gt-num { font-size: 1rem; }
+  .gt-festa { font-size: .55rem; flex-basis: auto; width: 100%; order: 3; }
+  .ag-ora { font-size: .65rem; right: 3px; }
+  .blocco { font-size: .66rem; padding: 1px 2px; border-radius: 4px; }
+  .blocco .b-ora, .blocco .b-icone { display: none; }
+  .btn-nuovo { right: 12px; bottom: 30px; padding: 10px 16px; }
+  .riga-vacanza { grid-template-columns: 1fr 1fr auto; }
+  .gruppo-chip { flex-direction: column; gap: 2px; }
+  .g-nome { width: auto; padding-top: 4px; }
+  .riga-vacanza input:first-child { grid-column: 1 / -1; }
+  .finestra-sfondo { padding: 0; align-items: flex-end; }
+  .finestra { border-radius: 14px 14px 0 0; max-height: 92%; }
+}
