@@ -9,6 +9,24 @@
 window.App = window.App || {};
 
 App.LeggiPdf = {
+  /** Righe di parole con la posizione orizzontale (per le tabelle). */
+  _righePagina: function (contenuto) {
+    var righe = [];
+    contenuto.items.forEach(function (it) {
+      if (!it.str || !it.str.trim()) return;
+      var y = Math.round(it.transform[5]), x = it.transform[4], w = it.width || it.str.length * 5;
+      var r = righe.filter(function (q) { return Math.abs(q.y - y) <= 3; })[0];
+      if (!r) { r = { y: y, parole: [] }; righe.push(r); }
+      var pezzi = it.str.split(/(\s+)/), pos = 0, n = it.str.length || 1;
+      pezzi.forEach(function (p) {
+        if (p.trim()) r.parole.push({ t: p, x0: x + w * pos / n, x1: x + w * (pos + p.length) / n });
+        pos += p.length;
+      });
+    });
+    righe.sort(function (a, b) { return b.y - a.y; });
+    return righe.map(function (r) { return r.parole.sort(function (a, b) { return a.x0 - b.x0; }); });
+  },
+
   /** Testo di una pagina: unisce i pezzi della stessa riga (stessa altezza). */
   _testoPagina: function (contenuto) {
     var righe = [];
@@ -25,8 +43,9 @@ App.LeggiPdf = {
     }).join('\n');
   },
 
-  leggi: function (file, avanzamento) {
-    var self = this, L = App.Config.librerie.pdf;
+  /** Risolve il testo; con opz.tabella risolve { testo, righe } (righe con le posizioni). */
+  leggi: function (file, avanzamento, opz) {
+    var self = this, L = App.Config.librerie.pdf, tabella = opz && opz.tabella, righe = [];
     return App.Librerie.carica('pdf').then(function (pdfjs) {
       pdfjs.GlobalWorkerOptions.workerSrc = L.worker;
       return file.arrayBuffer().then(function (buf) { return pdfjs.getDocument({ data: buf }).promise; });
@@ -36,19 +55,19 @@ App.LeggiPdf = {
         catena = catena.then(function () {
           avanzamento('Leggo la pagina ' + i + ' di ' + n + '…');
           return doc.getPage(i).then(function (pg) { return pg.getTextContent(); })
-            .then(function (c) { testi.push(self._testoPagina(c)); });
+            .then(function (c) { testi.push(self._testoPagina(c)); if (tabella) righe = righe.concat(self._righePagina(c)); });
         });
       })(i);
       return catena.then(function () {
         var testo = testi.join('\n');
-        if (testo.replace(/\s/g, '').length >= 20) return testo;
-        return self._scansione(doc, avanzamento);   // PDF fatto di immagini
+        if (testo.replace(/\s/g, '').length >= 20) return tabella ? { testo: testo, righe: righe } : testo;
+        return self._scansione(doc, avanzamento, tabella);   // PDF fatto di immagini
       });
     });
   },
 
-  _scansione: function (doc, avanzamento) {
-    var n = Math.min(doc.numPages, App.Config.librerie.pdf.maxPagineOcr), testi = [], catena = Promise.resolve();
+  _scansione: function (doc, avanzamento, tabella) {
+    var n = Math.min(doc.numPages, App.Config.librerie.pdf.maxPagineOcr), testi = [], righe = [], catena = Promise.resolve();
     for (var i = 1; i <= n; i++) (function (i) {
       catena = catena.then(function () {
         avanzamento('Il PDF è una scansione: leggo la pagina ' + i + ' di ' + n + ' come foto…');
@@ -57,11 +76,13 @@ App.LeggiPdf = {
           var c = document.createElement('canvas');
           c.width = vista.width; c.height = vista.height;
           return pg.render({ canvasContext: c.getContext('2d'), viewport: vista }).promise.then(function () {
-            return App.LeggiImmagine.leggi(c, avanzamento);
+            return tabella ? App.LeggiImmagine.leggiTabella(c, avanzamento) : App.LeggiImmagine.leggi(c, avanzamento);
           });
-        }).then(function (t) { testi.push(t); });
+        }).then(function (t) {
+          if (tabella) { testi.push(t.testo); righe = righe.concat(t.righe); } else testi.push(t);
+        });
       });
     })(i);
-    return catena.then(function () { return testi.join('\n'); });
+    return catena.then(function () { return tabella ? { testo: testi.join('\n'), righe: righe } : testi.join('\n'); });
   }
 };

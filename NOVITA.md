@@ -1,5 +1,11 @@
 # Novità di GC Agenda
 
+## v1.9 — 14/12/2026
+- 🏫 Orario da foto, PDF o Word molto più preciso: ogni classe va nel giorno della colonna sotto cui si trova, quindi le caselle vuote non fanno più scivolare le classi; da Word si leggono le celle della tabella.
+- Corretti gli errori tipici della lettura delle foto: "12, 22…" letti al posto di "1ª, 2ª…", "SN" al posto di "5N"; le linee della griglia si tolgono anche se la foto è un po' storta.
+- 📥 Importa: se il file è un orario settimanale (senza date), lo dice e propone "🏫 Apri come orario scolastico", che lo legge subito nella griglia.
+- File: nuovo `js/servizi/orario-lettura.js`; modificati `js/servizi/orario.js`, `js/dati/leggi-file.js`, `js/dati/leggi-immagine.js`, `js/dati/leggi-pdf.js`, `js/dati/leggi-word.js`, `js/ui/orario-scuola.js`, `js/ui/importa.js`, `index.html`, `sw.js`, `js/config.js`.
+
 ## v1.8 — 13/12/2026
 - Pulsante "🔄 Aggiorna app" in basso: scarica l'ultima versione pubblicata e ricarica; i dati restano. Dopo dice se l'app è stata aggiornata o se era già l'ultima.
 - Quando c'è una nuova versione compare anche un avviso con "🔄 Aggiorna".

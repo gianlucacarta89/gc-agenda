@@ -1,13 +1,13 @@
 /* =====================================================================
  * servizi/orario.js
  * Cosa fa:   orario scolastico settimanale come griglia (ore × giorni):
- *            lo ricava dalle lezioni ripetute già in agenda, prova a
- *            riempirlo da un testo letto (foto/PDF/Word), lo trasforma in
+ *            lo ricava dalle lezioni ripetute già in agenda, lo trasforma in
  *            impegni ripetuti "solo nei periodi di scuola" (unendo le ore
  *            consecutive della stessa classe). Nessuna interfaccia.
  * Dipende:   config.js, core/date.js, core/stato.js, servizi/impegni.js,
  *            servizi/ricorrenze.js
- * Usato da:  ui/orario-scuola.js
+ * Usato da:  ui/orario-scuola.js, servizi/orario-lettura.js
+ * (La lettura dell'orario da foto/PDF/Word è in servizi/orario-lettura.js.)
  *
  * celle: { '1': { '0': '3G', '1': '3G' }, '2': {...} }  giorno(1-6) -> fascia -> testo
  * ===================================================================== */
@@ -44,55 +44,6 @@ App.Orario = {
       });
     });
     return celle;
-  },
-
-  /**
-   * Prova a riempire la griglia da un testo letto. Riconosce le classi
-   * (es. 3G, 1B ALB) nelle righe che iniziano con un giorno (lun, mar…) o
-   * con un'ora (1ª, 2, 8:00…). Risolve { celle, trovate }.
-   */
-  daTesto: function (testo, fasce) {
-    var D = App.Date, nG = App.Config.giorniScuola;
-    var RE_CLASSE = /\b([1-5])\s?([A-Z]{1,2})(\s?ALB)?\b/g;
-    var RE_GIORNO = /^\W*(lun|mar|mer|gio|ven|sab)/i;
-    var RE_ORA = /^\W*(?:(\d{1,2})[:.](\d{2})|(\d)\s*(?:ª|°|a|\^)?\s*(?:ora)?\b)/i;
-    var GIORNI = { lun: 1, mar: 2, mer: 3, gio: 4, ven: 5, sab: 6 };
-    var perGiorni = {}, perOre = {}, nA = 0, nB = 0;
-    var classi = function (riga) {
-      var out = [], m;
-      RE_CLASSE.lastIndex = 0;
-      while ((m = RE_CLASSE.exec(riga))) out.push(m[1] + m[2] + (m[3] ? ' ALB' : ''));
-      return out;
-    };
-    String(testo || '').split('\n').forEach(function (r) {
-      var su = r.toUpperCase().replace(/\s+/g, ' ').trim();
-      if (!su) return;
-      var g = RE_GIORNO.exec(su);
-      if (g) {
-        var cl = classi(su.slice(g[0].length));
-        if (cl.length) {
-          var giorno = GIORNI[g[1].toLowerCase()];
-          perGiorni[giorno] = {};
-          cl.slice(0, fasce.length).forEach(function (c, i) { perGiorni[giorno][i] = c; nA++; });
-        }
-        return;
-      }
-      var o = RE_ORA.exec(su);
-      if (o) {
-        var idx = -1;
-        if (o[1]) {
-          var min = +o[1] * 60 + +o[2];
-          fasce.forEach(function (f, i) { if (D.minuti(f.inizio) === min) idx = i; });
-        } else if (o[3]) idx = +o[3] - 1;
-        if (idx < 0 || idx >= fasce.length) return;
-        var cl2 = classi(su.slice(o[0].length));
-        cl2.slice(0, nG).forEach(function (c, j) {
-          perOre[j + 1] = perOre[j + 1] || {};
-          perOre[j + 1][idx] = c; nB++;
-        });
-      }
-    });
-    return nA >= nB ? { celle: perGiorni, trovate: nA } : { celle: perOre, trovate: nB };
   },
 
   /** Controlla fasce e periodo. Restituisce l'errore o null. */

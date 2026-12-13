@@ -4,6 +4,7 @@
  *            lingua italiana). La prima volta scarica i dati della lingua.
  * Dipende:   config.js, dati/librerie.js
  * Usato da:  dati/leggi-file.js, dati/leggi-pdf.js (PDF scansionati)
+ * leggiTabella: per l'orario scolastico (posizione delle parole).
  * ===================================================================== */
 window.App = window.App || {};
 
@@ -46,12 +47,31 @@ App.LeggiImmagine = {
         var l = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
         scuro[i] = l < 140 ? 1 : 0;
       }
-      var righe = [], colonne = [], x, y, n;
-      for (y = 0; y < H; y++) { n = 0; for (x = 0; x < W; x++) n += scuro[y * W + x]; if (n > W * 0.5) righe.push(y); }
-      for (x = 0; x < W; x++) { n = 0; for (y = 0; y < H; y++) n += scuro[y * W + x]; if (n > H * 0.5) colonne.push(x); }
-      var togli = function (ix) { if (ix >= 0 && ix < W * H) scuro[ix] = 0; };
-      righe.forEach(function (y) { for (var d = -2; d <= 2; d++) for (var x = 0; x < W; x++) togli((y + d) * W + x); });
-      colonne.forEach(function (x) { for (var d = -2; d <= 2; d++) for (var y = 0; y < H; y++) togli(y * W + x + d); });
+      // toglie i tratti lunghi (linee della griglia), anche se la foto è un po' storta:
+      // una lettera non ha mai un tratto continuo così lungo
+      var lungo = Math.max(110, Math.round(Math.min(W, H) * 0.09)), x, y, k, da;
+      var segna = new Uint8Array(W * H);
+      for (y = 0; y < H; y++) {
+        for (x = 0; x <= W; x++) {
+          var dentro = x < W && scuro[y * W + x];
+          if (dentro && da === undefined) da = x;
+          if (!dentro && da !== undefined) { if (x - da >= lungo) for (k = da; k < x; k++) segna[y * W + k] = 1; da = undefined; }
+        }
+      }
+      for (x = 0; x < W; x++) {
+        for (y = 0; y <= H; y++) {
+          var dentro2 = y < H && scuro[y * W + x];
+          if (dentro2 && da === undefined) da = y;
+          if (!dentro2 && da !== undefined) { if (y - da >= lungo) for (k = da; k < y; k++) segna[k * W + x] = 1; da = undefined; }
+        }
+      }
+      // allarga un poco la cancellazione per togliere i bordi sfumati delle linee
+      for (i = 0; i < W * H; i++) if (segna[i]) {
+        for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) {
+          var j = i + dy * W + dx;
+          if (j >= 0 && j < W * H) scuro[j] = 0;
+        }
+      }
       for (i = 0; i < W * H; i++) {
         var v = scuro[i] ? 0 : 255;
         px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = v; px[i * 4 + 3] = 255;
@@ -61,15 +81,35 @@ App.LeggiImmagine = {
     });
   },
 
-  /** img: File, canvas o immagine. opz.tabella: pulisce la griglia e legge riga per riga. */
-  leggi: function (img, avanzamento, opz) {
-    var self = this, tabella = opz && opz.tabella;
+  /** img: File, canvas o immagine. Risolve il testo letto. */
+  leggi: function (img, avanzamento) {
     this._avanza = avanzamento;
     return this._prepara(avanzamento).then(function (w) {
-      if (!tabella) return w.setParameters({ tessedit_pageseg_mode: '3' }).then(function () { return w.recognize(img); });
+      return w.setParameters({ tessedit_pageseg_mode: '3' }).then(function () { return w.recognize(img); });
+    }).then(function (r) { return r.data.text || ''; });
+  },
+
+  /**
+   * Tabella (es. orario): toglie la griglia, legge riga per riga e restituisce
+   * anche la posizione di ogni parola: { testo, righe: [[{ t, x0, x1 }]] }
+   */
+  leggiTabella: function (img, avanzamento) {
+    var self = this;
+    this._avanza = avanzamento;
+    return this._prepara(avanzamento).then(function (w) {
       return self._pulisciTabella(img).then(function (c) {
         return w.setParameters({ tessedit_pageseg_mode: '6' }).then(function () { return w.recognize(c); });
       });
-    }).then(function (r) { return r.data.text || ''; });
+    }).then(function (r) {
+      var righe = [];
+      (r.data.blocks || []).forEach(function (b) {
+        (b.paragraphs || []).forEach(function (p) {
+          (p.lines || []).forEach(function (l) {
+            righe.push((l.words || []).map(function (w) { return { t: w.text, x0: w.bbox.x0, x1: w.bbox.x1 }; }));
+          });
+        });
+      });
+      return { testo: r.data.text || '', righe: righe };
+    });
   }
 };

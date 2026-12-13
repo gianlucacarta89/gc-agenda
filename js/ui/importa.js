@@ -6,7 +6,7 @@
  *            quelli spuntati. Accesso all'orario scolastico.
  * Dipende:   config.js, core/*, servizi/riconoscimento.js, servizi/ics.js,
  *            servizi/impegni.js, servizi/categorie.js, dati/leggi-file.js,
- *            ui/settimana.js, ui/orario-scuola.js
+ *            servizi/orario-lettura.js, ui/settimana.js, ui/orario-scuola.js
  * Usato da:  ui/barra.js (pulsante 📥 Importa)
  * ===================================================================== */
 window.App = window.App || {};
@@ -128,10 +128,31 @@ App.UI.Importa = {
         $('#imp-pre').textContent = testo;
         stato(proposte.length ? '' : 'Non ho trovato appuntamenti con giorno e ora' + extra + '. Controlla il "Testo letto" qui sotto: puoi copiarne una parte, correggerla e incollarla.', !proposte.length);
         if (proposte.length && extra) stato('Nota' + extra + '.');
+        if (!proposte.length) return self._forseOrario(f, file, testo, chiudi, stato);
       }).catch(function (e) {
         stato(e && e.message && !/^libreria$/.test(e.message) ? e.message : 'Non riesco a leggere questo file.', true);
       }).then(function () { $('#imp-cerca').disabled = false; self._stato = 'fatto'; });
     };
+  },
+
+  /**
+   * Nessun appuntamento trovato: forse è un orario settimanale (giorni e
+   * classi, senza date). Per foto e PDF riprova leggendolo come tabella.
+   */
+  _forseOrario: function (f, file, testo, chiudi, stato) {
+    var proponi = function () {
+      stato('Questo sembra un orario scolastico settimanale: non ha date, quindi va inserito in 🏫 Orario scolastico, dove le lezioni si ripetono ogni settimana.');
+      f.querySelector('#imp-risultati').innerHTML = '<button class="btn btn-verde" id="imp-apri-orario">🏫 Apri come orario scolastico</button>';
+      f.querySelector('#imp-apri-orario').onclick = function () { chiudi(null); App.UI.OrarioScuola.apri(file ? { file: file } : { testo: testo }); };
+    };
+    if (App.OrarioLettura.sembraOrario(testo)) return proponi();
+    if (!file || !/\.(jpe?g|png|webp|pdf)$/i.test(file.name || '')) return;
+    var messaggio = f.querySelector('#imp-stato').textContent;
+    stato('Controllo se è una tabella (es. un orario)…');
+    return App.LeggiFile.leggi(file, function () {}, { tabella: true }).then(function (r) {
+      if (App.OrarioLettura.sembraOrario(r.testo)) proponi();
+      else stato(messaggio, true);
+    }).catch(function () { stato(messaggio, true); });
   },
 
   /** Aggiorna la proposta quando si modifica un campo della sua riga. */

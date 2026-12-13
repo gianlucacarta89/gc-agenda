@@ -6,7 +6,8 @@
  *            settimana solo nei periodi di scuola. Riaperta, mostra
  *            l'orario già in agenda, così si può cambiare da una data.
  * Dipende:   config.js, core/*, servizi/orario.js, servizi/categorie.js,
- *            servizi/ricorrenze.js, dati/leggi-file.js, ui/settimana.js
+ *            servizi/ricorrenze.js, servizi/orario-lettura.js, dati/leggi-file.js,
+ *            ui/settimana.js
  * Usato da:  ui/importa.js, ui/impostazioni.js
  * ===================================================================== */
 window.App = window.App || {};
@@ -44,7 +45,8 @@ App.UI.OrarioScuola = {
         D.italiana(s.dal) + ' (' + esistenti + ' lezioni ripetute; le settimane prima restano com\'erano)</label>' : '');
   },
 
-  apri: function () {
+  /** opz.file: file da leggere subito (es. passato da 📥 Importa). */
+  apri: function (opz) {
     var self = this, D = App.Date, U = App.Utils;
     var oggi = D.oggi(), anno = App.Ricorrenze.annoDi(oggi);
     var anni = App.Stato.dati.impostazioni.anniScolastici;
@@ -79,7 +81,12 @@ App.UI.OrarioScuola = {
           { si: 'Chiudi senza salvare', classe: 'rosso', no: 'Torna all\'orario', icona: '⚠️' });
       },
       prima: function (valore, f) { return valore === 'salva' ? self._salva(f) : true; },
-      aperta: function (f) { self._collega(f); iniziale = JSON.stringify(self._s); }
+      aperta: function (f) {
+        self._collega(f);
+        iniziale = JSON.stringify(self._s);
+        if (opz && opz.file) self._leggiFile(f, opz.file);
+        else if (opz && opz.testo) self._riempi(f, App.OrarioLettura.daTesto(opz.testo, self._s.fasce));
+      }
     });
   },
 
@@ -122,20 +129,34 @@ App.UI.OrarioScuola = {
     $('#os-file').onchange = function (e) {
       var file = e.target.files[0];
       e.target.value = '';
-      if (!file) return;
-      App.LeggiFile.leggi(file, stato, { tabella: true }).then(function (r) {
-        var esito = App.Orario.daTesto(r.testo, self._s.fasce);
-        if (!esito.trovate) {
-          stato('Non ho riconosciuto l\'orario in questo file: scrivilo a mano nella griglia.', true);
-          return;
-        }
-        self._s.celle = esito.celle;
-        ridisegna();
-        stato('Ho riempito ' + esito.trovate + ' caselle: controllale bene, dalle foto la lettura può sbagliare. Correggi le ore se la tua scuola ha orari diversi.');
-      }).catch(function (err) {
-        stato(err && err.message && err.message !== 'libreria' ? err.message : 'Non riesco a leggere questo file.', true);
-      });
+      if (file) self._leggiFile(f, file);
     };
+  },
+
+  /** Legge un file e riempie la griglia (classi messe sotto il giorno giusto). */
+  _leggiFile: function (f, file) {
+    var self = this;
+    var stato = function (t, err) { var el = f.querySelector('#os-stato'); el.textContent = t; el.classList.toggle('errore', !!err); };
+    stato('Leggo il file…');
+    App.LeggiFile.leggi(file, stato, { tabella: true }).then(function (r) {
+      self._riempi(f, App.OrarioLettura.leggi(r, self._s.fasce));
+    }).catch(function (err) {
+      stato(err && err.message && err.message !== 'libreria' ? err.message : 'Non riesco a leggere questo file.', true);
+    });
+  },
+
+  _riempi: function (f, esito) {
+    var self = this;
+    var stato = function (t, err) { var el = f.querySelector('#os-stato'); el.textContent = t; el.classList.toggle('errore', !!err); };
+    (function () {
+      if (!esito.trovate) {
+        stato('Non ho riconosciuto l\'orario in questo file: scrivilo a mano nella griglia.', true);
+        return;
+      }
+      self._s.celle = esito.celle;
+      f.querySelector('#os-griglia').innerHTML = self._griglia();
+      stato('Ho riempito ' + esito.trovate + ' caselle: controllale bene, dalle foto la lettura può sbagliare. Se la tua scuola ha orari diversi, correggi anche le ore.');
+    })();
   },
 
   _salva: function (f) {

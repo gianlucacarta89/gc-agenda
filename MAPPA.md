@@ -1,4 +1,4 @@
-# MAPPA di GC Agenda (v1.8)
+# MAPPA di GC Agenda (v1.9)
 
 Indice dei file: cosa c'è dentro e quale parte dell'app ne dipende.
 Ordine di caricamento in `index.html`: config → core → servizi (festivita prima di ricorrenze) → dati → ui → avvio.
@@ -39,7 +39,8 @@ Ordine di caricamento in `index.html`: config → core → servizi (festivita pr
 | `js/servizi/promemoria.js` | quali impegni 🔔 devono suonare ora, già suonati (salvati a parte), rimandati | `carica`, `daSuonare`, `rimanda`, `quanto`, `inizioMs` |
 | `js/servizi/ics.js` | crea il .ics con allarme; legge i .ics importati | `crea`, `leggi`, `nomeFile` |
 | `js/servizi/riconoscimento.js` | trova date, orari, titoli e categorie in un testo | `trova`, `categoriaDi`, `scuolaDi`, `giaPresente` |
-| `js/servizi/orario.js` | orario scolastico: griglia da agenda o da testo, controlli, salvataggio come serie (unisce ore consecutive, sostituisce da una data) | `fasce`, `daAgenda`, `daTesto`, `valida`, `salva`, `serieDa` |
+| `js/servizi/orario.js` | orario scolastico: griglia dalle lezioni in agenda, controlli, salvataggio come serie (unisce ore consecutive, sostituisce da una data) | `fasce`, `daAgenda`, `valida`, `salva`, `serieDa` |
+| `js/servizi/orario-lettura.js` | legge l'orario da Word (celle), foto/PDF (posizione delle parole sotto i giorni) o testo; corregge errori OCR; riconosce se un testo è un orario | `leggi`, `daGriglia`, `daParole`, `daTesto`, `classe`, `fasciaDa`, `sembraOrario` |
 | `js/servizi/festivita.js` | giorni rossi: domenica, feste fisse di config, Pasqua e Pasquetta | `pasqua`, `festaDi`, `rosso` |
 | `js/servizi/ricorrenze.js` | anni scolastici, vacanze e feste (le lezioni "solo scuola" le saltano); giorni in cui cade una serie; eventi di un periodo | `annoDi`, `vacanzaDi`, `giornoDiScuola`, `cadeIl`, `haGiorni`, `eventiPeriodo` |
 | `js/servizi/affiancamento.js` | colonne per impegni sovrapposti | `disponi` |
@@ -50,9 +51,9 @@ Ordine di caricamento in `index.html`: config → core → servizi (festivita pr
 |---|---|---|
 | `js/dati/librerie.js` | carica da CDN le librerie solo quando servono; messaggio se manca internet | 📥 Importa |
 | `js/dati/leggi-file.js` | smista per tipo di file (pdf, docx, foto, ics, txt) | 📥 Importa, 🏫 Orario |
-| `js/dati/leggi-pdf.js` | testo del PDF riga per riga; scansioni → OCR | |
-| `js/dati/leggi-word.js` | testo dei .docx (mammoth) | |
-| `js/dati/leggi-immagine.js` | OCR italiano (Tesseract); per le tabelle toglie la griglia | |
+| `js/dati/leggi-pdf.js` | testo del PDF riga per riga (per le tabelle anche le posizioni); scansioni → OCR | |
+| `js/dati/leggi-word.js` | testo dei .docx; per l'orario le celle della tabella (mammoth) | |
+| `js/dati/leggi-immagine.js` | OCR italiano (Tesseract); `leggiTabella`: toglie le linee della griglia (anche storte) e dà la posizione di ogni parola | |
 | `js/dati/backup.js` | esporta/importa JSON con conferma (impegni, serie, impostazioni, note; accetta backup senza note) | ⚙️ Impostazioni → 💾 Esporta / 📂 Importa backup |
 
 ## ui/ (interfaccia)
@@ -63,7 +64,7 @@ Ordine di caricamento in `index.html`: config → core → servizi (festivita pr
 | `js/ui/scheda-impegno.js` | finestra nuovo/modifica/elimina, 🔔 suoneria e preavviso, 📲 file .ics, domanda "solo questo giorno / da questo in poi", toast con ↩️ Annulla | ＋ Nuovo, tocco su un impegno |
 | `js/ui/note-giorno.js` | finestra 📝 Note del giorno (salva, cancella, conferma se non salvata) | tocco sull'intestazione di un giorno |
 | `js/ui/suoneria.js` | suono (Web Audio), vibrazione, finestra 🔔 Promemoria, controllo ogni 15 s, prova | ⚙️ → ▶️ Prova suoneria, promemoria |
-| `js/ui/importa.js` | finestra 📥 Importa: file/testo/link, proposte da controllare, aggiunta con ↩️ Annulla | 📥 Importa |
+| `js/ui/importa.js` | finestra 📥 Importa: file/testo/link, proposte da controllare, aggiunta con ↩️ Annulla; se è un orario propone 🏫 | 📥 Importa |
 | `js/ui/orario-scuola.js` | finestra 🏫 Orario scolastico: griglia, riempi da file, salva/sostituisci | 📥 Importa → 🏫, ⚙️ Impostazioni → 🏫 |
 | `js/ui/legenda.js` | colori in uso e regole | 🎨 Legenda |
 | `js/ui/modifica-legenda.js` | modifica nomi, gruppi, colori, ordine; aggiungi/togli voci; voci iniziali | 🎨 Legenda → ✏️ Modifica legenda, ⚙️ Impostazioni |

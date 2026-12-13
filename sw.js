@@ -7,7 +7,7 @@
  *            aggiungono file, l'elenco FILE.
  * Dipende:   nessuno.  Usato da: core/installa.js
  * ===================================================================== */
-var VERSIONE = 'gc-agenda-v1.8';
+var VERSIONE = 'gc-agenda-v1.9';
 var FILE = [
   './',
   './css/agenda.css',
@@ -41,6 +41,7 @@ var FILE = [
   './js/servizi/impegni.js',
   './js/servizi/note-giorno.js',
   './js/servizi/orario.js',
+  './js/servizi/orario-lettura.js',
   './js/servizi/promemoria.js',
   './js/servizi/riconoscimento.js',
   './js/servizi/ricorrenze.js',
