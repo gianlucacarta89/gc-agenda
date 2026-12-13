@@ -1,9 +1,10 @@
 /* =====================================================================
  * ui/barra.js
  * Cosa fa:   collega i pulsanti della barra in alto (◀ ▶ Oggi, 📅 Vai a
- *            data, 📥 Importa, 🎨 Legenda, ⚙️ Impostazioni) e il pulsante ＋ Nuovo.
+ *            data, 📥 Importa, 🎨 Legenda, ⚙️ Impostazioni), il pulsante ＋ Nuovo
+ *            e 🔄 Aggiorna app nel piè di pagina.
  * Dipende:   config.js, core/date.js, ui/settimana.js, ui/scheda-impegno.js,
- *            ui/legenda.js, ui/impostazioni.js, ui/importa.js
+ *            ui/legenda.js, ui/impostazioni.js, ui/importa.js, core/installa.js
  * Usato da:  avvio.js
  * ===================================================================== */
 window.App = window.App || {};
@@ -39,5 +40,6 @@ App.UI.Barra = {
     };
 
     $('versione').textContent = C.nome + ' v' + C.versione;
+    $('btn-aggiorna').onclick = function () { App.Installa.aggiorna(); };
   }
 };

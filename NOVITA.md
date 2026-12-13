@@ -1,5 +1,12 @@
 # Novità di GC Agenda
 
+## v1.8 — 13/12/2026
+- Pulsante "🔄 Aggiorna app" in basso: scarica l'ultima versione pubblicata e ricarica; i dati restano. Dopo dice se l'app è stata aggiornata o se era già l'ultima.
+- Quando c'è una nuova versione compare anche un avviso con "🔄 Aggiorna".
+- L'app chiede sempre al sito i file aggiornati (niente versioni vecchie rimaste in memoria).
+- Sotto i 1100 px i pulsanti in alto mostrano solo l'icona, così il titolo della settimana non si taglia.
+- File: `js/core/installa.js` (core 1.1), `sw.js`, `index.html`, `js/ui/barra.js`, `css/base.css`, `css/telefono.css`, `js/config.js`.
+
 ## v1.7 — 13/12/2026
 - 📥 Importa: scelto il file, la lettura parte da sola (non serve più premere 🔍). Messaggi più chiari se si preme "Aggiungi in agenda" prima che la lettura sia finita o senza file/testo.
 - File: `js/ui/importa.js`, `js/config.js`, `sw.js`.

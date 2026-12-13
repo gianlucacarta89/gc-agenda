@@ -7,7 +7,7 @@
  *            aggiungono file, l'elenco FILE.
  * Dipende:   nessuno.  Usato da: core/installa.js
  * ===================================================================== */
-var VERSIONE = 'gc-agenda-v1.7';
+var VERSIONE = 'gc-agenda-v1.8';
 var FILE = [
   './',
   './css/agenda.css',
@@ -75,7 +75,8 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin === location.origin) {
     // prima la rete (versione aggiornata), poi la copia salvata
-    e.respondWith(fetch(req).then(function (r) {
+    // no-cache: chiede sempre al sito se il file è cambiato (niente versioni vecchie)
+    e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) {
       if (r.ok) { var copia = r.clone(); caches.open(VERSIONE).then(function (c) { c.put(req, copia); }); }
       return r;
     }).catch(function () {

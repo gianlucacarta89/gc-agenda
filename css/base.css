@@ -65,4 +65,10 @@ body {
 .piede {
   font-size: .75rem; color: var(--testo-tenue); text-align: center;
   padding: 3px; border-top: 1px solid var(--bordo); background: var(--carta);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
 }
+.btn-piede {
+  font: inherit; font-size: .78rem; color: var(--testo); background: #fff; cursor: pointer;
+  border: 1px solid var(--bordo); border-radius: 14px; padding: 3px 10px;
+}
+.btn-piede:hover { background: #f0f2f5; }
