@@ -48,6 +48,7 @@ App.UI.Importa = {
   apri: function () {
     var self = this, R = App.Config.riconoscimento, U = App.Utils;
     this._proposte = [];
+    this._stato = 'vuoto';   // 'vuoto' | 'in corso' | 'fatto'
     var scuole = '<option value="">riconosci dal testo</option>' + R.scuole.map(function (s) {
       return '<option value="' + s.id + '">' + U.esc(s.nome) + '</option>';
     }).join('');
@@ -91,6 +92,7 @@ App.UI.Importa = {
     $('#imp-file').onchange = function (e) {
       file = e.target.files[0] || null;
       $('#imp-nome-file').textContent = file ? '📎 ' + file.name : '';
+      if (file) $('#imp-cerca').onclick();   // scelto il file, la lettura parte da sola
     };
     $('#imp-risultati').addEventListener('input', function (e) { self._aggiornaDa(e.target); });
     $('#imp-risultati').addEventListener('change', function (e) { self._aggiornaDa(e.target); });
@@ -99,6 +101,8 @@ App.UI.Importa = {
       var testoIncollato = $('#imp-testo').value.trim();
       if (!file && !testoIncollato) { stato('Scegli un file o incolla un testo.', true); return; }
       $('#imp-cerca').disabled = true;
+      self._stato = 'in corso';
+      stato(file ? 'Leggo il file…' : 'Cerco gli appuntamenti…');
       var lettura = file ? App.LeggiFile.leggi(file, stato) : Promise.resolve({ tipo: 'testo', testo: '' });
       lettura.then(function (r) {
         var link = App.Utils.link($('#imp-link').value);
@@ -126,7 +130,7 @@ App.UI.Importa = {
         if (proposte.length && extra) stato('Nota' + extra + '.');
       }).catch(function (e) {
         stato(e && e.message && !/^libreria$/.test(e.message) ? e.message : 'Non riesco a leggere questo file.', true);
-      }).then(function () { $('#imp-cerca').disabled = false; });
+      }).then(function () { $('#imp-cerca').disabled = false; self._stato = 'fatto'; });
     };
   },
 
@@ -142,7 +146,14 @@ App.UI.Importa = {
 
   _aggiungi: function (f) {
     var self = this, I = App.Impegni, scelte = this._proposte.filter(function (p) { return p.si; });
-    if (!scelte.length) { App.Avvisi.toast('Nessun appuntamento spuntato.', 'errore'); return false; }
+    if (this._stato === 'in corso') { App.Avvisi.toast('Sto ancora leggendo: aspetta che compaiano gli appuntamenti trovati.', 'info'); return false; }
+    if (!this._proposte.length) {
+      App.Avvisi.toast(this._stato === 'vuoto'
+        ? 'Scegli un file o incolla un testo: l\'app lo legge e ti mostra gli appuntamenti trovati, poi li aggiungi.'
+        : 'Non ci sono appuntamenti trovati da aggiungere.', 'errore', null, 6000);
+      return false;
+    }
+    if (!scelte.length) { App.Avvisi.toast('Hai tolto la spunta a tutti: spunta quelli da aggiungere.', 'errore'); return false; }
     var errori = 0;
     f.querySelectorAll('.imp-riga').forEach(function (r) {
       var p = self._proposte[+r.dataset.i];

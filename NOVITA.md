@@ -1,5 +1,9 @@
 # Novità di GC Agenda
 
+## v1.7 — 13/12/2026
+- 📥 Importa: scelto il file, la lettura parte da sola (non serve più premere 🔍). Messaggi più chiari se si preme "Aggiungi in agenda" prima che la lettura sia finita o senza file/testo.
+- File: `js/ui/importa.js`, `js/config.js`, `sw.js`.
+
 ## v1.6 — 13/12/2026
 - App installabile su tablet e telefono (da GitHub Pages: ⋮ → Installa app / Aggiungi a schermata Home), con icona dell'agendina verde.
 - Funziona anche senza internet dopo la prima apertura; le librerie per importare i file restano salvate dopo il primo uso.
