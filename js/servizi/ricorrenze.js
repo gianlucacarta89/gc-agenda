@@ -3,7 +3,7 @@
  * Cosa fa:   anni scolastici e vacanze; calcola in quali giorni cade un
  *            impegno ripetuto; restituisce tutti gli eventi di un periodo
  *            (impegni singoli + giorni delle serie). Nessuna interfaccia.
- * Dipende:   core/date.js, core/stato.js, servizi/festivita.js
+ * Dipende:   config.js, core/date.js, core/stato.js, servizi/festivita.js
  * Usato da:  servizi/impegni.js, ui/settimana.js, ui/scheda-impegno.js
  * ===================================================================== */
 window.App = window.App || {};
@@ -17,17 +17,36 @@ App.Ricorrenze = {
     return null;
   },
 
-  /** Vacanza che contiene la data, o null. */
-  vacanzaDi: function (data) {
+  /** Scuola ('othoca', 'deodato'…) a cui appartiene una categoria, o '' se nessuna. */
+  scuolaDiCategoria: function (categoria) {
+    var sc = App.Config.riconoscimento.scuole;
+    for (var i = 0; i < sc.length; i++)
+      if ([sc[i].lezioni, sc[i].cdc, sc[i].coll].indexOf(categoria) >= 0) return sc[i].id;
+    return '';
+  },
+
+  /**
+   * Vacanza che contiene la data, o null. Una vacanza con "scuola" vale solo
+   * per quella scuola; senza scuola vale per tutte. Senza "scuola" richiesta
+   * si considerano tutte le vacanze.
+   */
+  vacanzaDi: function (data, scuola) {
     var anno = this.annoDi(data);
     if (!anno) return null;
     var v = anno.vacanze || [];
-    for (var i = 0; i < v.length; i++) if (data >= v[i].dal && data <= v[i].al) return v[i];
+    for (var i = 0; i < v.length; i++)
+      if (data >= v[i].dal && data <= v[i].al && (scuola === undefined || !v[i].scuola || v[i].scuola === scuola)) return v[i];
     return null;
   },
 
-  giornoDiScuola: function (data) {
-    return !!this.annoDi(data) && !this.vacanzaDi(data) && !App.Festivita.festaDi(data);
+  /** Vacanze del giorno per l'intestazione: tutte, con la scuola. */
+  vacanzeDel: function (data) {
+    var anno = this.annoDi(data);
+    return anno ? (anno.vacanze || []).filter(function (v) { return data >= v.dal && data <= v.al; }) : [];
+  },
+
+  giornoDiScuola: function (data, scuola) {
+    return !!this.annoDi(data) && !this.vacanzaDi(data, scuola || '') && !App.Festivita.festaDi(data);
   },
 
   /** La serie cade in quella data? (giorno della settimana, periodo, scuola, eccezioni) */
@@ -35,7 +54,7 @@ App.Ricorrenze = {
     if (App.Date.giornoSett(data) !== s.giorno) return false;
     if (data < s.dal) return false;
     if (s.al && data > s.al) return false;
-    if (s.soloScuola && !this.giornoDiScuola(data)) return false;
+    if (s.soloScuola && !this.giornoDiScuola(data, this.scuolaDiCategoria(s.categoria))) return false;
     if (!ignoraEccezioni && (s.eccezioni || []).indexOf(data) >= 0) return false;
     return true;
   },

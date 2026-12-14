@@ -2,9 +2,11 @@
  * servizi/riconoscimento.js
  * Cosa fa:   cerca appuntamenti in un testo italiano (circolari, email,
  *            messaggi, testo letto da PDF/Word/foto): date, orari, titolo
- *            e categoria dalle parole chiave di config.js. Restituisce
+ *            e categoria dalle parole chiave di config.js. Le righe con data
+ *            ma senza orario diventano attività di tutta la giornata. Restituisce
  *            proposte da confermare: non salva nulla. Nessuna interfaccia.
- * Dipende:   config.js, core/date.js, servizi/categorie.js, servizi/ricorrenze.js
+ * Dipende:   config.js, core/date.js, servizi/categorie.js, servizi/ricorrenze.js,
+ *            servizi/attivita.js
  * Usato da:  ui/importa.js
  * ===================================================================== */
 window.App = window.App || {};
@@ -134,8 +136,18 @@ App.Riconoscimento = {
       var orari = self._orari(riga, date);
       if (date.length) corrente = date[0].data;
       if (!orari.length) {
-        // riga senza orario: può fare da titolo per le righe seguenti
         var t = self._pulisciTitolo(riga, date);
+        // riga con data ma senza orario: attività di tutta la giornata (es. piano delle attività)
+        if (date.length && t.length >= 3 && /[a-z]{3}/i.test(t)) {
+          var tg = t.slice(0, 90), kg = 'g' + date[0].data + tg.toLowerCase();
+          if (!visti[kg]) {
+            visti[kg] = true;
+            var cg = self.categoriaDi(riga, scuolaDoc, '');
+            out.push({ giornata: true, data: date[0].data, inizio: '', fine: '', titolo: tg, categoria: cg,
+                       giaPresente: App.Attivita.giaPresente(date[0].data, tg), riconosciuta: cg !== App.Config.riconoscimento.altro });
+          }
+        }
+        // riga senza orario: può fare da titolo per le righe seguenti
         if (t.length >= 4 && /[a-z]{3}/i.test(t)) intestazione = t.slice(0, 60);
         return;
       }

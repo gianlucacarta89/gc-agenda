@@ -5,7 +5,8 @@
  *            appuntamenti trovati, si correggono e si aggiungono solo
  *            quelli spuntati. Accesso all'orario scolastico.
  * Dipende:   config.js, core/*, servizi/riconoscimento.js, servizi/ics.js,
- *            servizi/impegni.js, servizi/categorie.js, dati/leggi-file.js,
+ *            servizi/impegni.js, servizi/categorie.js, servizi/attivita.js,
+ *            dati/leggi-file.js,
  *            servizi/orario-lettura.js, ui/settimana.js, ui/orario-scuola.js
  * Usato da:  ui/barra.js (pulsante 📥 Importa)
  * ===================================================================== */
@@ -34,8 +35,9 @@ App.UI.Importa = {
           '<label class="imp-spunta"><input type="checkbox" data-c="si"' + (p.si ? ' checked' : '') + '></label>' +
           '<div class="imp-campi">' +
             '<input type="date" data-c="data" value="' + p.data + '">' +
-            '<input type="time" data-c="inizio" value="' + p.inizio + '">' +
-            '<input type="time" data-c="fine" value="' + p.fine + '">' +
+            (p.giornata ? '<span class="imp-giornata">📌 tutto il giorno</span>' :
+              '<input type="time" data-c="inizio" value="' + p.inizio + '">' +
+              '<input type="time" data-c="fine" value="' + p.fine + '">') +
             '<input data-c="titolo" class="imp-titolo" value="' + U.esc(p.titolo) + '">' +
             '<select data-c="categoria">' + self._opzioniCategorie(p.categoria) + '</select>' +
           '</div>' +
@@ -121,7 +123,8 @@ App.UI.Importa = {
         }
         testo = [testo, testoIncollato].filter(function (x) { return x; }).join('\n');
         if (testo) proposte = proposte.concat(App.Riconoscimento.trova(testo, { scuola: scuola }));
-        proposte.forEach(function (p) { p.si = !p.giaPresente; if (link) p.link = link; });
+        // spuntate: le nuove; le attività senza orario solo se se ne capisce il tipo (CdC, collegio…)
+        proposte.forEach(function (p) { p.si = !p.giaPresente && (!p.giornata || p.riconosciuta); if (link) p.link = link; });
         self._proposte = proposte;
         $('#imp-risultati').innerHTML = self._righe();
         $('.imp-letto').hidden = !testo;
@@ -178,14 +181,14 @@ App.UI.Importa = {
     var errori = 0;
     f.querySelectorAll('.imp-riga').forEach(function (r) {
       var p = self._proposte[+r.dataset.i];
-      var err = p.si ? I.valida(self._valori(p)) : null;
+      var err = p.si ? (p.giornata ? App.Attivita.valida(self._valori(p)) : I.valida(self._valori(p))) : null;
       r.classList.toggle('sbagliata', !!err);
       r.querySelector('.imp-errore').textContent = err ? ' ⚠️ ' + err : '';
       if (err) errori++;
     });
     if (errori) { App.Avvisi.toast('Correggi le righe segnate in rosso (o togli la spunta).', 'errore', null, 6000); return false; }
     var snap = App.Stato.istantanea();
-    scelte.forEach(function (p) { I.crea(self._valori(p)); });
+    scelte.forEach(function (p) { if (p.giornata) App.Attivita.crea(self._valori(p)); else I.crea(self._valori(p)); });
     App.Stato.salva();
     var prima = scelte.map(function (p) { return p.data; }).sort()[0];
     App.UI.Settimana.vai(prima);

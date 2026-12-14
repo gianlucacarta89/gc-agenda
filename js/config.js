@@ -9,7 +9,7 @@ window.App = window.App || {};
 
 App.Config = {
   nome: 'GC Agenda',
-  versione: '1.12',
+  versione: '1.13',
   archivio: 'gc-agenda-db',          // nome dell'archivio: diverso per ogni app
 
   // Fascia oraria visibile e ammessa (ore intere)
@@ -69,7 +69,7 @@ App.Config = {
     ],
     tipi: [
       { tipo: 'cdc', parole: ['consiglio di classe', 'consigli di classe', 'cdc', 'c.d.c', 'glo', 'g.l.o', 'gruppo di lavoro operativo', 'scrutini', 'scrutinio'] },
-      { tipo: 'coll', parole: ['collegio', 'dipartiment', 'colloqui', 'scuola-famiglia', 'scuola famiglia', 'ricevimento', 'riunione'] },
+      { tipo: 'coll', parole: ['collegio', 'dipartiment', 'colloqui', 'organi collegiali', 'scuola-famiglia', 'scuola famiglia', 'ricevimento', 'riunione'] },
       { tipo: 'medico', categoria: 'medico', parole: ['visita', 'analisi', 'prelievo', 'esami del sangue', 'ecografia', 'radiografia', 'risonanza', 'medico', 'dott.', 'dottor', 'dentista', 'oculist', 'fisioterap', 'cardiolog'] },
       { tipo: 'personal', categoria: 'personal', parole: ['personal', 'allenamento', 'seduta'] }
     ],
@@ -107,6 +107,8 @@ App.Config = {
       'Gli impegni vanno dalle ' + c.oraInizio + ':00 alle ' + c.oraFine + ':00. L\'orario si scrive al minuto (es. 16:22).',
       'Più impegni alla stessa ora si affiancano nella stessa fascia.',
       'Tocca il nome di un giorno (es. MAR 15) per scrivere le sue note: i giorni con una nota mostrano 📝.',
+      'Le attività senza orario (es. scrutini, colloqui) sono "📌 Tutto il giorno": compaiono come etichette colorate sotto la data. Toccale per modificarle.',
+      'Le chiusure di una scuola (in ⚙️ Impostazioni) valgono solo per le lezioni di quella scuola; quelle per "Tutte le scuole" valgono per tutte.',
       'Per spostare un impegno: aprilo e cambia giorno o ora, oppure trascinalo (sul tablet tieni premuto un attimo, poi trascina).',
       'Gli impegni ripetuti (🔁) si ripetono ogni settimana fino alla data scelta. Con "solo nei periodi di scuola" saltano vacanze, giorni rossi e giorni fuori dall\'anno scolastico.',
       'In rosso: domeniche, feste nazionali, Pasqua e Pasquetta, Sa Die de sa Sardigna e Sant\'Archelao. Il nome della festa compare sotto il numero del giorno.',

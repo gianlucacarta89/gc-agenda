@@ -33,6 +33,11 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;
 }
 .ag-giorno-testa.festivo .gt-nome { color: var(--rosso); }
+.gt-attivita { flex-basis: 100%; display: flex; flex-direction: column; gap: 2px; margin-top: 3px; min-width: 0; }
+.gt-att {
+  display: block; font-size: .68rem; font-weight: 600; line-height: 1.25; padding: 2px 5px; border-radius: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+}
 .ag-colonna.festa:not(.oggi) { background-color: #fdf3f2; }
 
 /* corpo: altezza = numero di ore × altezza di un'ora */

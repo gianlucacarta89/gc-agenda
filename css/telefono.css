@@ -32,11 +32,14 @@
   .gt-nome { font-size: .65rem; }
   .gt-num { font-size: 1rem; }
   .gt-festa { font-size: .55rem; flex-basis: auto; width: 100%; order: 3; }
+  .gt-attivita { order: 4; width: 100%; }
+  .gt-att { font-size: .55rem; padding: 1px 2px; }
   .ag-ora { font-size: .65rem; right: 3px; }
   .blocco { font-size: .66rem; padding: 1px 2px; border-radius: 4px; }
   .blocco .b-ora, .blocco .b-icone { display: none; }
   .btn-nuovo { right: 12px; bottom: 30px; padding: 10px 16px; }
-  .riga-vacanza { grid-template-columns: 1fr 1fr auto; }
+  .riga-vacanza { grid-template-columns: 1fr 1fr; }
+  .riga-vacanza select { grid-column: 1; }
   .gruppo-chip { flex-direction: column; gap: 2px; }
   .g-nome { width: auto; padding-top: 4px; }
   .riga-vacanza input:first-child { grid-column: 1 / -1; }

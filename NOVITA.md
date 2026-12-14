@@ -1,5 +1,12 @@
 # Novità di GC Agenda
 
+## v1.13 — 14/12/2026
+- 📌 Attività di tutta la giornata (senza orario): etichette colorate sotto la data. Si creano dalla scheda con "📌 Tutto il giorno", si toccano per modificarle.
+- Vacanze e chiusure per scuola: ognuna vale solo per le lezioni della sua scuola (o per tutte).
+- ⚙️ Impostazioni → "📅 Carica calendario Othoca 2026/27": inizio 14/09/2026, fine 08/06/2027, chiusure (2/11, Natale 23/12–6/1, 8–9/2, Pasqua 25–30/3, 29–30/4) e attività del piano annuale (collegi, CdC, GLO, scrutini, colloqui, esami). Ricaricarlo non crea doppioni.
+- 📥 Importa: le righe con data ma senza orario diventano attività di tutta la giornata.
+- File: nuovi `js/servizi/attivita.js`, `js/dati/calendari.js`; modificati `js/servizi/ricorrenze.js`, `js/servizi/riconoscimento.js`, `js/core/stato.js`, `js/dati/backup.js`, `js/ui/settimana.js`, `js/ui/scheda-impegno.js`, `js/ui/impostazioni.js`, `js/ui/importa.js`, `js/config.js`, `index.html`, `sw.js`, `css/agenda.css`, `css/componenti.css`, `css/telefono.css`.
+
 ## v1.12 — 14/12/2026
 - "🔄 Aggiorna app" anche in ⚙️ Impostazioni, con il numero della versione in uso.
 - Giorno rosso in più: 4 ottobre, San Francesco patrono d'Italia (festa nazionale dal 2026).

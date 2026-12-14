@@ -1,4 +1,4 @@
-# MAPPA di GC Agenda (v1.12)
+# MAPPA di GC Agenda (v1.13)
 
 Indice dei file: cosa c'è dentro e quale parte dell'app ne dipende.
 Ordine di caricamento in `index.html`: config → core → servizi (festivita prima di ricorrenze) → dati → ui → avvio.
@@ -41,6 +41,7 @@ Ordine di caricamento in `index.html`: config → core → servizi (festivita pr
 | `js/servizi/riconoscimento.js` | trova date, orari, titoli e categorie in un testo | `trova`, `categoriaDi`, `scuolaDi`, `giaPresente` |
 | `js/servizi/orario.js` | orario scolastico: griglia dalle lezioni in agenda, controlli, salvataggio come serie (unisce ore consecutive, sostituisce da una data) | `fasce`, `daAgenda`, `valida`, `salva`, `serieDa` |
 | `js/servizi/orario-lettura.js` | legge l'orario da Word (celle), foto/PDF (posizione delle parole sotto i giorni) o testo; corregge errori OCR; riconosce se un testo è un orario | `leggi`, `daGriglia`, `daParole`, `daTesto`, `classe`, `fasciaDa`, `sembraOrario` |
+| `js/servizi/attivita.js` | attività di tutta la giornata; carica i calendari pronti (anno, chiusure per scuola, attività) senza doppioni | `delGiorno`, `crea`, `modifica`, `elimina`, `valida`, `giaPresente`, `caricaCalendario` |
 | `js/servizi/festivita.js` | giorni rossi: domenica, feste fisse di config, Pasqua e Pasquetta | `pasqua`, `festaDi`, `rosso` |
 | `js/servizi/ricorrenze.js` | anni scolastici, vacanze e feste (le lezioni "solo scuola" le saltano); giorni in cui cade una serie; eventi di un periodo | `annoDi`, `vacanzaDi`, `giornoDiScuola`, `cadeIl`, `haGiorni`, `eventiPeriodo` |
 | `js/servizi/affiancamento.js` | colonne per impegni sovrapposti | `disponi` |
@@ -49,6 +50,7 @@ Ordine di caricamento in `index.html`: config → core → servizi (festivita pr
 ## dati/
 | File | Scopo | Parte dell'app |
 |---|---|---|
+| `js/dati/calendari.js` | calendari scolastici pronti (Othoca 2026/27): inizio, fine, chiusure, attività del piano | ⚙️ → 📅 Carica calendario |
 | `js/dati/librerie.js` | carica da CDN le librerie solo quando servono; messaggio se manca internet | 📥 Importa |
 | `js/dati/leggi-file.js` | smista per tipo di file (pdf, docx, foto, ics, txt) | 📥 Importa, 🏫 Orario |
 | `js/dati/leggi-pdf.js` | testo del PDF riga per riga (per le tabelle anche le posizioni); scansioni → OCR | |
@@ -77,6 +79,8 @@ Ordine di caricamento in `index.html`: config → core → servizi (festivita pr
 - `serie[]`: `{ id, titolo, categoria, giorno (1=lun…7=dom), inizio, fine, dal, al ('' = senza fine), soloScuola, eccezioni[], note, link, avviso }`
 - `impostazioni`: `{ anniScolastici: [ { id, nome, inizio, fine, vacanze: [ { nome, dal, al } ] } ], categorie?: [ { id, gruppo, nome, colore, testo, lezione } ] }` (senza `categorie` si usano quelle di config.js); `fasce?: { idCategoria: [ { inizio, fine } ] }` ore di lezione ricordate per scuola
 - `note`: `{ 'AAAA-MM-GG': 'testo libero' }`
+- `attivita`: `[ { id, data, titolo, categoria, note, fonte? } ]` attività di tutta la giornata
+- vacanze degli anni scolastici: `{ nome, dal, al, scuola? ('' = tutte), fonte? }`
 - `suonati` (salvato a parte, non nel backup): promemoria già suonati negli ultimi 3 giorni
 
 "Da questo giorno in poi" chiude la serie il giorno prima e ne crea una nuova: le settimane passate non cambiano mai.

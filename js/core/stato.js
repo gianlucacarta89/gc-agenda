@@ -14,16 +14,18 @@
  *                                      vacanze: [ { nome, dal, al } ] } ],
  *                  categorie?: [ { id, gruppo, nome, colore, testo, lezione } ] }
  *   note       { 'AAAA-MM-GG': 'testo libero' }
+ *   attivita[] { id, data, titolo, categoria, note, fonte? }  (tutta la giornata)
+ *   vacanze: { nome, dal, al, scuola? ('' o assente = tutte), fonte? }
  * ===================================================================== */
 window.App = window.App || {};
 
 App.Stato = {
-  CHIAVI: ['impegni', 'serie', 'impostazioni', 'note'],
+  CHIAVI: ['impegni', 'serie', 'impostazioni', 'note', 'attivita'],
 
-  dati: { impegni: [], serie: [], impostazioni: { anniScolastici: [] }, note: {} },
+  dati: { impegni: [], serie: [], impostazioni: { anniScolastici: [] }, note: {}, attivita: [] },
 
   vuoti: function () {
-    return { impegni: [], serie: [], impostazioni: { anniScolastici: [] }, note: {} };
+    return { impegni: [], serie: [], impostazioni: { anniScolastici: [] }, note: {}, attivita: [] };
   },
 
   carica: function () {
@@ -35,6 +37,7 @@ App.Stato = {
         if (Array.isArray(v[1])) d.serie = v[1];
         if (v[2] && Array.isArray(v[2].anniScolastici)) d.impostazioni = v[2];
         if (v[3] && typeof v[3] === 'object' && !Array.isArray(v[3])) d.note = v[3];
+        if (Array.isArray(v[4])) d.attivita = v[4];
         self.dati = d;
       });
   },

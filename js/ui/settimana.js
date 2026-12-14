@@ -2,12 +2,14 @@
  * ui/settimana.js
  * Cosa fa:   disegna la griglia settimanale (lun–dom, dalle 6 alle 22),
  *            con righe per ore e mezz'ore, impegni colorati e affiancati,
- *            linea dell'ora attuale, 📝 sui giorni con una nota. Tocco su uno
+ *            linea dell'ora attuale, 📝 sui giorni con una nota, attività di
+ *            tutta la giornata come etichette colorate sotto la data. Tocco su uno
  *            spazio vuoto = nuovo impegno; su un impegno = apre la scheda;
  *            sull'intestazione del giorno = note del giorno.
  * Dipende:   config.js, core/utils.js, core/date.js,
  *            servizi/ricorrenze.js, servizi/affiancamento.js, servizi/festivita.js,
- *            servizi/categorie.js, servizi/note-giorno.js, ui/note-giorno.js,
+ *            servizi/categorie.js, servizi/note-giorno.js, servizi/attivita.js,
+ *            ui/note-giorno.js,
  *            ui/scheda-impegno.js, ui/trascina.js
  * Usato da:  ui/barra.js, avvio.js, e chiunque cambi i dati (ridisegna)
  * ===================================================================== */
@@ -41,14 +43,24 @@ App.UI.Settimana = {
 
     // --- intestazione dei giorni
     var testa = '<div class="ag-angolo"></div>' + giorni.map(function (d, i) {
-      var vac = App.Ricorrenze.vacanzaDi(d), festa = App.Festivita.festaDi(d), nota = App.NoteGiorno.leggi(d);
+      var vac = App.Ricorrenze.vacanzeDel(d), festa = App.Festivita.festaDi(d), nota = App.NoteGiorno.leggi(d);
+      var nomeScuola = function (id) {
+        var s = App.Config.riconoscimento.scuole.filter(function (x) { return x.id === id; })[0];
+        return s ? s.nome + ': ' : '';
+      };
+      var att = App.Attivita.delGiorno(d).map(function (a) {
+        var c = App.Categorie.trova(a.categoria) || { colore: '#d1d5db', testo: '#1f2328' };
+        return '<span class="gt-att" data-att="' + a.id + '" style="background:' + c.colore + ';color:' + c.testo + '" title="' +
+          U.esc(a.titolo) + '">' + U.esc(a.titolo) + '</span>';
+      }).join('');
       return '<div class="ag-giorno-testa' + (d === oggi ? ' oggi' : '') + (App.Festivita.rosso(d) ? ' festivo' : '') + '" data-data="' + d + '"' +
         ' title="' + U.esc(nota ? nota.slice(0, 200) : 'Tocca per scrivere una nota') + '">' +
         '<span class="gt-nome">' + D.GIORNI_BREVI[i] + '</span>' +
         '<span class="gt-num">' + D.daStr(d).getDate() + '</span>' +
         (nota ? '<span class="gt-nota">📝</span>' : '') +
-        (vac ? '<span class="gt-vacanza" title="' + U.esc(vac.nome) + '">🏖️</span>' : '') +
-        (festa ? '<span class="gt-festa" title="' + U.esc(festa) + '">' + U.esc(festa) + '</span>' : '') + '</div>';
+        (vac.length ? '<span class="gt-vacanza" title="' + U.esc(vac.map(function (v) { return nomeScuola(v.scuola) + v.nome; }).join(' · ')) + '">🏖️</span>' : '') +
+        (festa ? '<span class="gt-festa" title="' + U.esc(festa) + '">' + U.esc(festa) + '</span>' : '') +
+        (att ? '<span class="gt-attivita">' + att + '</span>' : '') + '</div>';
     }).join('');
 
     // --- colonna delle ore
@@ -119,6 +131,8 @@ App.UI.Settimana = {
     var self = this;
     box.addEventListener('click', function (ev) {
       if (App.UI.Trascina.appenaTrascinato) return;
+      var chip = ev.target.closest('.gt-att');
+      if (chip) { var a = App.Attivita.trova(chip.dataset.att); if (a) App.UI.Scheda.apriAttivita(a); return; }
       var testa = ev.target.closest('.ag-giorno-testa');
       if (testa) { App.UI.NoteGiorno.apri(testa.dataset.data); return; }
       var b = ev.target.closest('.blocco');

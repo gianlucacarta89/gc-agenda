@@ -4,7 +4,8 @@
  *            (servono agli impegni "solo nei periodi di scuola"), accesso a
  *            Modifica legenda, backup.
  * Dipende:   core/*, servizi/ricorrenze.js, dati/backup.js, ui/settimana.js,
- *            ui/modifica-legenda.js, ui/suoneria.js, ui/orario-scuola.js
+ *            ui/modifica-legenda.js, ui/suoneria.js, ui/orario-scuola.js,
+ *            dati/calendari.js, servizi/attivita.js
  * Usato da:  ui/barra.js (pulsante ⚙️)
  * ===================================================================== */
 window.App = window.App || {};
@@ -22,6 +23,10 @@ App.UI.Impostazioni = {
           '<input data-a="' + i + '" data-v="' + j + '" data-c="nome" value="' + U.esc(v.nome) + '" placeholder="Es. Natale">' +
           '<input type="date" data-a="' + i + '" data-v="' + j + '" data-c="dal" value="' + v.dal + '">' +
           '<input type="date" data-a="' + i + '" data-v="' + j + '" data-c="al" value="' + v.al + '">' +
+          '<select data-a="' + i + '" data-v="' + j + '" data-c="scuola" title="Per quale scuola">' +
+            '<option value="">Tutte le scuole</option>' + App.Config.riconoscimento.scuole.map(function (s) {
+              return '<option value="' + s.id + '"' + (v.scuola === s.id ? ' selected' : '') + '>' + U.esc(s.nome) + '</option>';
+            }).join('') + '</select>' +
           '<button class="btn-mini rosso" data-togli-vac="' + i + ':' + j + '" title="Togli">✕</button></div>';
       }).join('');
       return '<div class="card-anno">' +
@@ -64,6 +69,10 @@ App.UI.Impostazioni = {
       '<h3>🏫 Anni scolastici</h3><div id="imp-anni">' + this._htmlAnni() + '</div>' +
       '<div class="riga-pulsanti"><button class="btn btn-blu" id="imp-agg-anno">＋ Aggiungi anno scolastico</button>' +
       '<button class="btn btn-neutro" id="imp-orario">🏫 Orario scolastico</button></div>' +
+      '<p class="sottotitolo">📅 Calendari pronti <small>(inizio e fine lezioni, chiusure della scuola e attività del piano annuale)</small></p>' +
+      '<div class="riga-pulsanti">' + App.Calendari.map(function (c, i) {
+        return '<button class="btn btn-blu" data-cal="' + i + '">📅 Carica calendario ' + App.Utils.esc(c.nome) + '</button>';
+      }).join('') + '</div>' +
       '<h3>🎨 Legenda</h3><p>Nomi e colori delle voci della legenda.</p>' +
       '<button class="btn btn-blu" id="imp-legenda">✏️ Modifica legenda</button>' +
       '<h3>🔔 Suoneria</h3><p>Suona solo con l\'app aperta e il dispositivo acceso. Prova il volume:</p>' +
@@ -122,6 +131,9 @@ App.UI.Impostazioni = {
         });
       }
     });
+    f.querySelectorAll('[data-cal]').forEach(function (b) {
+      b.onclick = function () { self._caricaCalendario(App.Calendari[+b.dataset.cal], chiudi); };
+    });
     f.querySelector('#imp-agg-anno').onclick = function () {
       var y = new Date().getFullYear(), m = new Date().getMonth();
       if (m < 7) y--;   // prima di agosto: anno scolastico iniziato l'anno prima
@@ -150,5 +162,29 @@ App.UI.Impostazioni = {
         if (fatto) { chiudi(null); App.UI.Settimana.disegna(); }
       });
     };
+  },
+
+  /** Carica un calendario pronto (dati/calendari.js), con conferma e ↩️ Annulla. */
+  _caricaCalendario: function (cal, chiudi) {
+    var self = this;
+    if (JSON.stringify(this._anni) !== JSON.stringify(App.Stato.dati.impostazioni.anniScolastici)) {
+      App.Avvisi.toast('Prima salva le modifiche agli anni scolastici (💾 Salva), poi carica il calendario.', 'errore', null, 6000);
+      return;
+    }
+    App.Avvisi.conferma('Caricare il calendario ' + cal.nome + '?',
+      'Lezioni dal ' + App.Date.italiana(cal.anno.inizio) + ' al ' + App.Date.italiana(cal.anno.fine) + ', ' + cal.chiusure.length +
+      ' periodi di chiusura (valgono solo per le lezioni di questa scuola) e le attività del piano annuale come attività di tutta la giornata. ' +
+      'Se l\'avevi già caricato, viene sostituito: niente doppioni.', { si: '📅 Carica', icona: '📅' })
+      .then(function (si) {
+        if (!si) return;
+        var snap = App.Stato.istantanea();
+        var r = App.Attivita.caricaCalendario(cal);
+        App.Stato.salva();
+        App.UI.Settimana.disegna();
+        chiudi(null);
+        self.apri();
+        App.Avvisi.toast('Calendario ' + cal.nome + ' caricato: ' + r.chiusure + ' chiusure e ' + r.attivita + ' giorni di attività.', 'ok',
+          { testo: '↩️ Annulla', fn: function () { App.Stato.ripristina(snap); App.UI.Settimana.disegna(); App.Avvisi.toast('Caricamento annullato.', 'info'); } }, 9000);
+      });
   }
 };

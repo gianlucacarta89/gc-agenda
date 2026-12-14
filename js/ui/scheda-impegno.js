@@ -5,7 +5,7 @@
  *            "solo questo giorno / da questo giorno in poi" e il pulsante
  *            "Annulla" dopo ogni modifica.
  * Dipende:   config.js, core/*, servizi/impegni.js, servizi/ricorrenze.js,
- *            servizi/categorie.js, servizi/ics.js,
+ *            servizi/categorie.js, servizi/ics.js, servizi/attivita.js,
  *            ui/settimana.js
  * Usato da:  ui/settimana.js (tocco su griglia o impegno), ui/trascina.js,
  *            ui/barra.js (pulsante ＋ Nuovo)
@@ -26,6 +26,13 @@ App.UI.Scheda = {
 
   apri: function (ev) {
     if (ev) this._apri(App.Impegni.valoriDa(ev), ev);
+  },
+
+  /** Apre un'attività di tutta la giornata. */
+  apriAttivita: function (a) {
+    var ev = { tipo: 'giornata', rif: a.id, data: a.data, titolo: a.titolo, categoria: a.categoria, note: a.note || '' };
+    this._apri({ titolo: a.titolo, categoria: a.categoria, data: a.data, inizio: '08:15', fine: '09:15', note: a.note || '',
+                 link: '', ripeti: false, finoAl: '', soloScuola: false, avviso: null, giornata: true }, ev);
   },
 
   _html: function (v, ev) {
@@ -50,17 +57,19 @@ App.UI.Scheda = {
       '<label class="campo"><span>Titolo</span><input name="titolo" maxlength="120" value="' + U.esc(v.titolo) +
         '" placeholder="Es. Personal – Rossi, Parrucchiere"></label>' +
       '<div class="campo"><span>Categoria</span>' + chips + '</div>' +
+      '<label class="spunta"><input type="checkbox" name="giornata"' + (v.giornata ? ' checked' : '') + '> 📌 Tutto il giorno, senza orario <small>(es. "Scrutini", "Colloqui")</small></label>' +
       '<div class="riga-campi">' +
         '<label class="campo"><span>Giorno</span><input type="date" name="data" value="' + v.data + '"></label>' +
-        '<label class="campo"><span>Dalle</span><input type="time" name="inizio" min="' + min + '" max="' + max + '" value="' + v.inizio + '"></label>' +
-        '<label class="campo"><span>Alle</span><input type="time" name="fine" min="' + min + '" max="' + max + '" value="' + v.fine + '"></label>' +
+        '<label class="campo solo-orario"><span>Dalle</span><input type="time" name="inizio" min="' + min + '" max="' + max + '" value="' + v.inizio + '"></label>' +
+        '<label class="campo solo-orario"><span>Alle</span><input type="time" name="fine" min="' + min + '" max="' + max + '" value="' + v.fine + '"></label>' +
       '</div>' +
+      '<div class="solo-orario">' +
       '<label class="spunta"><input type="checkbox" name="ripeti"' + (v.ripeti ? ' checked' : '') + '> 🔁 Ripeti ogni settimana</label>' +
       '<div class="ripeti-opzioni"' + (v.ripeti ? '' : ' hidden') + '>' +
         '<label class="campo"><span>Fino al <small>(vuoto = senza fine)</small></span><input type="date" name="finoAl" value="' + (v.finoAl || '') + '"></label>' +
         '<label class="spunta"><input type="checkbox" name="soloScuola"' + (v.soloScuola ? ' checked' : '') + '> 🏫 Solo nei periodi di scuola (salta le vacanze)</label>' +
       '</div>' +
-      this._htmlPromemoria(v) +
+      this._htmlPromemoria(v) + '</div>' +
       '<label class="campo"><span>Link <small>(facoltativo)</small></span><input name="link" inputmode="url" value="' + U.esc(v.link) + '" placeholder="https://…"></label>' +
       (v.link ? '<p class="apri-link"><a href="' + U.esc(App.Utils.link(v.link)) + '" target="_blank" rel="noopener">🔗 Apri il link</a></p>' : '') +
       '<label class="campo"><span>Note <small>(facoltative)</small></span><textarea name="note" rows="2">' + U.esc(v.note) + '</textarea></label>';
@@ -85,7 +94,8 @@ App.UI.Scheda = {
       titolo: q('titolo').value, categoria: cat ? cat.value : '', data: q('data').value,
       inizio: q('inizio').value, fine: q('fine').value, note: q('note').value, link: q('link').value,
       ripeti: q('ripeti').checked, finoAl: q('finoAl').value, soloScuola: q('soloScuola').checked,
-      avviso: q('suona').checked ? +q('preavviso').value : null, preavviso: +q('preavviso').value
+      avviso: q('suona').checked ? +q('preavviso').value : null, preavviso: +q('preavviso').value,
+      giornata: q('giornata').checked
     };
   },
 
@@ -98,7 +108,7 @@ App.UI.Scheda = {
 
     App.Avvisi.finestra({
       titolo: ev ? 'Modifica impegno' : 'Nuovo impegno', icona: ev ? '✏️' : '➕',
-      html: '<form class="modulo" onsubmit="return false">' + this._html(v, ev) + '</form>',
+      html: '<form class="modulo' + (v.giornata ? ' giornata' : '') + '" onsubmit="return false">' + this._html(v, ev) + '</form>',
       pulsanti: pulsanti,
       aperta: function (f) {
         self._collegaModulo(f);
@@ -138,6 +148,9 @@ App.UI.Scheda = {
       App.Utils.scarica(App.Ics.nomeFile(w), App.Ics.crea(w), 'text/calendar');
       App.Avvisi.toast('File del calendario scaricato: aprilo e scegli il calendario (es. Google Calendar) per aggiungere l\'impegno.', 'ok', null, 7000);
     };
+    q('giornata').addEventListener('change', function () {
+      f.querySelector('.modulo').classList.toggle('giornata', q('giornata').checked);
+    });
     q('ripeti').addEventListener('change', function () {
       f.querySelector('.ripeti-opzioni').hidden = !q('ripeti').checked;
       if (!q('ripeti').checked) return;
@@ -168,8 +181,40 @@ App.UI.Scheda = {
     } });
   },
 
+  /** Salvataggio di un'attività di tutta la giornata (anche da/verso un impegno con orario). */
+  _salvaGiornata: function (v, ev) {
+    var self = this, A = App.Attivita;
+    var err = A.valida(v);
+    if (err) { App.Avvisi.toast(err, 'errore', null, 6000); return false; }
+    this._ultimaCategoria = v.categoria;
+    var esegui = function (modo) {
+      var snap = App.Stato.istantanea();
+      if (ev && ev.tipo === 'giornata') A.modifica(ev.rif, v);
+      else {
+        if (ev && ev.tipo === 'singolo') App.Impegni.eliminaSingolo(ev.rif);
+        if (ev && ev.tipo === 'serie') App.Impegni.eliminaGiornoSerie(ev.rif, ev.data, modo);
+        A.crea(v);
+      }
+      self._fatto(snap, 'Attività di tutta la giornata salvata.');
+      return true;
+    };
+    if (ev && ev.tipo === 'serie')
+      return this.chiediModo('trasformare').then(function (modo) { return modo ? esegui(modo) : false; });
+    return esegui();
+  },
+
   _salva: function (v, ev) {
     var self = this, I = App.Impegni;
+    if (v.giornata) return this._salvaGiornata(v, ev);
+    if (ev && ev.tipo === 'giornata') {          // da "tutto il giorno" a impegno con orario
+      var e = I.valida(v);
+      if (e) { App.Avvisi.toast(e, 'errore', null, 6000); return false; }
+      var s0 = App.Stato.istantanea();
+      App.Attivita.elimina(ev.rif);
+      I.crea(v);
+      this._fatto(s0, 'Impegno salvato.');
+      return true;
+    }
     var err = I.valida(v);
     if (err) { App.Avvisi.toast(err, 'errore', null, 6000); return false; }
     this._ultimaCategoria = v.categoria;
@@ -190,6 +235,16 @@ App.UI.Scheda = {
 
   _elimina: function (ev) {
     var self = this, I = App.Impegni;
+    if (ev.tipo === 'giornata') {
+      return App.Avvisi.conferma('Eliminare l\'attività?', '"' + ev.titolo + '" del ' + App.Date.italiana(ev.data) + '.',
+        { si: '🗑️ Elimina', classe: 'rosso', icona: '🗑️' }).then(function (si) {
+        if (!si) return false;
+        var snap = App.Stato.istantanea();
+        App.Attivita.elimina(ev.rif);
+        self._fatto(snap, 'Attività eliminata.');
+        return true;
+      });
+    }
     if (ev.tipo === 'serie') {
       return this.chiediModo('eliminare', 'rosso').then(function (modo) {
         if (!modo) return false;

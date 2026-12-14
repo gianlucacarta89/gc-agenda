@@ -14,7 +14,7 @@ App.Backup = {
     var pacchetto = {
       app: App.Config.nome, versione: App.Config.versione,
       esportato: new Date().toISOString(),
-      impegni: d.impegni, serie: d.serie, impostazioni: d.impostazioni, note: d.note
+      impegni: d.impegni, serie: d.serie, impostazioni: d.impostazioni, note: d.note, attivita: d.attivita
     };
     var nome = 'gc-agenda_backup_' + App.Date.oggi() + '.json';
     App.Utils.scarica(nome, JSON.stringify(pacchetto, null, 1), 'application/json');
@@ -37,12 +37,13 @@ App.Backup = {
         var quando = p.esportato ? App.Date.italiana(p.esportato.slice(0, 10)) : 'data sconosciuta';
         App.Avvisi.conferma('Importare il backup?',
           'Backup del ' + quando + ': ' + p.impegni.length + ' impegni singoli e ' + p.serie.length +
-          ' impegni ripetuti, ' + Object.keys(p.note || {}).length + ' note. Tutti i dati attuali su questo dispositivo saranno sostituiti.',
+          ' impegni ripetuti, ' + (p.attivita || []).length + ' attività di giornata, ' + Object.keys(p.note || {}).length + ' note. Tutti i dati attuali su questo dispositivo saranno sostituiti.',
           { si: 'Sostituisci i dati', classe: 'rosso', icona: '📂' })
           .then(function (si) {
             if (!si) return ok(false);
             var note = (p.note && typeof p.note === 'object' && !Array.isArray(p.note)) ? p.note : {};
-            App.Stato.sostituisci({ impegni: p.impegni, serie: p.serie, impostazioni: p.impostazioni, note: note }).then(function () {
+            App.Stato.sostituisci({ impegni: p.impegni, serie: p.serie, impostazioni: p.impostazioni, note: note,
+              attivita: Array.isArray(p.attivita) ? p.attivita : [] }).then(function () {
               App.Avvisi.toast('Backup importato.', 'ok');
               ok(true);
             });
