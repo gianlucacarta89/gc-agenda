@@ -1,5 +1,10 @@
 # Novità di GC Agenda
 
+## v1.12 — 14/12/2026
+- "🔄 Aggiorna app" anche in ⚙️ Impostazioni, con il numero della versione in uso.
+- Giorno rosso in più: 4 ottobre, San Francesco patrono d'Italia (festa nazionale dal 2026).
+- File: `js/ui/impostazioni.js`, `js/config.js`, `sw.js`.
+
 ## v1.11 — 14/12/2026
 - Corretto "🔄 Aggiorna app": dopo il ricaricamento poteva ricomparire la versione vecchia della pagina (senza il pulsante), perché il browser la teneva in memoria per qualche minuto. Ora prima aspetta che sia attivo il gestore offline aggiornato, che chiede sempre al sito i file nuovi, e poi ricarica.
 - File: `js/core/installa.js` (core 1.2), `js/config.js`, `sw.js`.

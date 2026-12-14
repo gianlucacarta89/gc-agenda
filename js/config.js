@@ -9,7 +9,7 @@ window.App = window.App || {};
 
 App.Config = {
   nome: 'GC Agenda',
-  versione: '1.11',
+  versione: '1.12',
   archivio: 'gc-agenda-db',          // nome dell'archivio: diverso per ogni app
 
   // Fascia oraria visibile e ammessa (ore intere)
@@ -88,6 +88,7 @@ App.Config = {
     { giorno: '01-01', nome: 'Capodanno' },
     { giorno: '01-06', nome: 'Epifania' },
     { giorno: '02-13', nome: 'Sant\'Archelao (patrono di Oristano)' },
+    { giorno: '10-04', nome: 'San Francesco, patrono d\'Italia' },
     { giorno: '04-25', nome: 'Festa della Liberazione' },
     { giorno: '04-28', nome: 'Sa Die de sa Sardigna' },
     { giorno: '05-01', nome: 'Festa del lavoro' },

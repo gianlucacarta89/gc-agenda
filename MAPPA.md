@@ -1,4 +1,4 @@
-# MAPPA di GC Agenda (v1.11)
+# MAPPA di GC Agenda (v1.12)
 
 Indice dei file: cosa c'è dentro e quale parte dell'app ne dipende.
 Ordine di caricamento in `index.html`: config → core → servizi (festivita prima di ricorrenze) → dati → ui → avvio.
@@ -68,7 +68,7 @@ Ordine di caricamento in `index.html`: config → core → servizi (festivita pr
 | `js/ui/orario-scuola.js` | finestra 🏫 Orario scolastico: griglia, riempi da file, salva/sostituisci | 📥 Importa → 🏫, ⚙️ Impostazioni → 🏫 |
 | `js/ui/legenda.js` | colori in uso e regole | 🎨 Legenda |
 | `js/ui/modifica-legenda.js` | modifica nomi, gruppi, colori, ordine; aggiungi/togli voci; voci iniziali | 🎨 Legenda → ✏️ Modifica legenda, ⚙️ Impostazioni |
-| `js/ui/impostazioni.js` | anni scolastici, vacanze, accesso a Modifica legenda, backup | ⚙️ Impostazioni |
+| `js/ui/impostazioni.js` | anni scolastici, vacanze, orario, Modifica legenda, prova suoneria, versione e 🔄 Aggiorna app, backup | ⚙️ Impostazioni |
 | `js/ui/barra.js` | ◀ Oggi ▶, 📅 Vai a data, 📥, 🎨, ⚙️, ＋ Nuovo, versione e 🔄 Aggiorna app nel piè di pagina | barra in alto, piè di pagina |
 | `js/avvio.js` | apre l'archivio, carica i dati, disegna; ridisegna ogni minuto | avvio |
 

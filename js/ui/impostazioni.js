@@ -71,6 +71,8 @@ App.UI.Impostazioni = {
       '<h3>💾 Backup</h3><p>I dati stanno solo su questo dispositivo. Il backup li copia su un altro (telefono, tablet, PC) e li protegge.</p>' +
       '<div class="riga-pulsanti"><button class="btn btn-blu" id="imp-esporta">💾 Esporta backup</button>' +
       '<label class="btn btn-blu">📂 Importa backup<input type="file" id="imp-importa" accept=".json,application/json" hidden></label></div>' +
+      '<h3>🔄 Versione</h3><p>Questa è la <b>v' + App.Config.versione + '</b>. Per scaricare l\'ultima versione pubblicata (i dati restano):</p>' +
+      '<button class="btn btn-blu" id="imp-aggiorna">🔄 Aggiorna app</button>' +
       '<p class="piccolo">Archivio in uso: ' + App.Archivio.modo + '</p>';
 
     App.Avvisi.finestra({
@@ -136,6 +138,7 @@ App.UI.Impostazioni = {
       chiudi(null);
       App.UI.OrarioScuola.apri();
     };
+    f.querySelector('#imp-aggiorna').onclick = function () { chiudi(null); App.Installa.aggiorna(); };
     f.querySelector('#imp-prova').onclick = function () { App.UI.Suoneria.prova(); };
     f.querySelector('#imp-legenda').onclick = function () { App.UI.ModificaLegenda.apri(); };
     f.querySelector('#imp-esporta').onclick = function () { App.Backup.esporta(); };
