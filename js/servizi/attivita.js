@@ -6,9 +6,9 @@
  *            i calendari scolastici pronti (dati/calendari.js).
  *            Nessuna interfaccia.
  * Dipende:   core/utils.js, core/date.js, core/stato.js, servizi/categorie.js,
- *            servizi/ricorrenze.js
+ *            servizi/ricorrenze.js, dati/calendari.js
  * Usato da:  ui/settimana.js, ui/scheda-impegno.js, ui/importa.js,
- *            ui/impostazioni.js
+ *            ui/impostazioni.js, avvio.js (allineaCalendari)
  *
  * attivita[]: { id, data, titolo, categoria, note, fonte? }
  *   fonte: calendario pronto da cui arriva (es. 'othoca-2026'), per poterlo ricaricare
@@ -72,7 +72,7 @@ App.Attivita = {
       anno.vacanze = (anno.vacanze || []).filter(function (v) { return v.fonte !== cal.id; });
     }
     cal.chiusure.forEach(function (c) {
-      anno.vacanze.push({ nome: c.nome, dal: c.dal, al: c.al || c.dal, scuola: cal.scuola, fonte: cal.id });
+      anno.vacanze.push({ nome: c.nome, dal: c.dal, al: c.al || c.dal, scuola: c.tutte ? '' : cal.scuola, fonte: cal.id });
     });
     App.Stato.dati.attivita = App.Stato.dati.attivita.filter(function (a) { return a.fonte !== cal.id; });
     var self = this, n = 0;
@@ -85,5 +85,25 @@ App.Attivita = {
       }
     });
     return { chiusure: cal.chiusure.length, attivita: n };
+  },
+
+  /**
+   * All'avvio: le chiusure arrivate da un calendario pronto prendono la scuola
+   * giusta della versione attuale del calendario (es. Natale per tutte le
+   * scuole). Restituisce true se ha cambiato qualcosa.
+   */
+  allineaCalendari: function () {
+    var cambiato = false;
+    App.Stato.dati.impostazioni.anniScolastici.forEach(function (anno) {
+      (anno.vacanze || []).forEach(function (v) {
+        if (!v.fonte) return;
+        var cal = App.Calendari.filter(function (c) { return c.id === v.fonte; })[0];
+        var c = cal && cal.chiusure.filter(function (x) { return x.dal === v.dal; })[0];
+        if (!c) return;
+        var giusta = c.tutte ? '' : cal.scuola;
+        if ((v.scuola || '') !== giusta) { v.scuola = giusta; cambiato = true; }
+      });
+    });
+    return cambiato;
   }
 };

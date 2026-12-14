@@ -1,5 +1,10 @@
 # Novità di GC Agenda
 
+## v1.14 — 14/12/2026
+- Vacanze di Natale (23/12–6/1), Martedì grasso (9/2) e vacanze di Pasqua (25–30/3) sono del calendario regionale della Sardegna: ora valgono per tutte e due le scuole, anche per le lezioni della Deodato. Restano solo della Othoca: 2/11, 8/2, 29–30/4.
+- Chi aveva già caricato il calendario Othoca viene corretto da solo all'apertura.
+- File: `js/dati/calendari.js`, `js/servizi/attivita.js`, `js/avvio.js`, `js/config.js`, `sw.js`.
+
 ## v1.13 — 14/12/2026
 - 📌 Attività di tutta la giornata (senza orario): etichette colorate sotto la data. Si creano dalla scheda con "📌 Tutto il giorno", si toccano per modificarle.
 - Vacanze e chiusure per scuola: ognuna vale solo per le lezioni della sua scuola (o per tutte).

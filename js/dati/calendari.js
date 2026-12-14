@@ -5,6 +5,8 @@
  *            (oltre alle feste nazionali, che l'app conosce già) e attività
  *            del piano annuale (senza orario: diventano attività di tutta
  *            la giornata). Le domeniche si saltano.
+ *            tutte: true = chiusura del calendario regionale della Sardegna,
+ *            vale per tutte le scuole (Natale, Carnevale, Pasqua).
  * Dipende:   nessuno (solo dati).
  * Usato da:  ui/impostazioni.js, servizi/attivita.js
  * Fonte Othoca: "Calendario scolastico e piano delle attività 2026-2027".
@@ -17,10 +19,10 @@ App.Calendari = [
     anno: { nome: '2026/27', inizio: '2026-09-14', fine: '2027-06-08' },
     chiusure: [
       { nome: 'Commemorazione dei defunti', dal: '2026-11-02' },
-      { nome: 'Vacanze di Natale', dal: '2026-12-23', al: '2027-01-06' },
+      { nome: 'Vacanze di Natale', dal: '2026-12-23', al: '2027-01-06', tutte: true },
       { nome: 'Giorno a disposizione del Consiglio di Istituto', dal: '2027-02-08' },
-      { nome: 'Martedì grasso', dal: '2027-02-09' },
-      { nome: 'Vacanze di Pasqua', dal: '2027-03-25', al: '2027-03-30' },
+      { nome: 'Martedì grasso', dal: '2027-02-09', tutte: true },
+      { nome: 'Vacanze di Pasqua', dal: '2027-03-25', al: '2027-03-30', tutte: true },
       { nome: 'Giorni a disposizione del Consiglio di Istituto', dal: '2027-04-29', al: '2027-04-30' }
     ],
     attivita: [
