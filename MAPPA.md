@@ -1,4 +1,4 @@
-# MAPPA di GC Agenda (v1.10)
+# MAPPA di GC Agenda (v1.11)
 
 Indice dei file: cosa c'è dentro e quale parte dell'app ne dipende.
 Ordine di caricamento in `index.html`: config → core → servizi (festivita prima di ricorrenze) → dati → ui → avvio.
@@ -28,7 +28,7 @@ Ordine di caricamento in `index.html`: config → core → servizi (festivita pr
 | `js/core/date.js` | date 'AAAA-MM-GG' e orari 'HH:MM', settimane da lunedì | `oggi`, `lunedi`, `aggiungiGiorni`, `giornoSett`, `minuti`, `hhmm`, `breve`, `italiana`, `titoloSettimana` |
 | `js/core/archivio.js` | IndexedDB con riserva su localStorage | `apri`, `leggi`, `scrivi`, `modo` |
 | `js/core/stato.js` | dati in memoria, caricamento, salvataggio, istantanee per "Annulla" | `carica`, `salva`, `sostituisci`, `istantanea`, `ripristina` |
-| `js/core/installa.js` (core 1.1) | da web collega manifest e registra sw.js, avvisa delle nuove versioni; 🔄 Aggiorna app | `web`, `avvia`, `aggiorna` |
+| `js/core/installa.js` (core 1.2) | da web collega manifest e registra sw.js, avvisa delle nuove versioni; 🔄 Aggiorna app | `web`, `avvia`, `aggiorna` |
 | `js/core/avvisi.js` (core 1.1) | avvisi (toast, un solo "Annulla" alla volta) e finestre impilabili, al posto di alert/confirm | `toast`, `finestra`, `conferma`, `scelta` |
 
 ## servizi/ (logica, senza interfaccia)

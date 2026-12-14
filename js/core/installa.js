@@ -1,5 +1,5 @@
 /* =====================================================================
- * core/installa.js — core 1.1
+ * core/installa.js — core 1.2
  * Cosa fa:   quando l'app è aperta da un indirizzo web (GitHub Pages),
  *            collega il manifest (icona, nome, "Installa app") e registra
  *            sw.js per funzionare anche senza internet; avvisa quando c'è
@@ -46,14 +46,29 @@ App.Installa = {
       }
       return ricarica();
     }
-    navigator.serviceWorker.getRegistration().then(function (reg) {
-      return reg ? reg.update().catch(function () {}) : null;
-    }).then(function () {
-      return caches.keys().then(function (nomi) {
+    // Il gestore offline (sw.js) chiede sempre al sito se i file sono cambiati.
+    // 1) prende l'ultimo sw.js e aspetta che sia attivo (al massimo 5 secondi)
+    // 2) toglie le copie salvate per l'uso offline (si rifanno subito dopo)
+    // 3) ricarica: la pagina arriva dal sito, aggiornata
+    // (Non si stacca il gestore: senza, il browser potrebbe usare la pagina
+    //  vecchia che tiene in memoria per 10 minuti, ed era sparito il pulsante.)
+    var sw = navigator.serviceWorker;
+    sw.getRegistration().then(function (reg) {
+      if (!reg) return null;
+      return reg.update().catch(function () {}).then(function () {
+        if (!reg.installing && !reg.waiting) return null;
+        return new Promise(function (ok) {
+          sw.addEventListener('controllerchange', ok);
+          setTimeout(ok, 5000);
+        });
+      });
+    }).then(function () { return caches.keys(); })
+      .then(function (nomi) {
         return Promise.all(nomi.filter(function (n) { return n.indexOf('gc-agenda-v') === 0; })
           .map(function (n) { return caches.delete(n); }));
-      });
-    }).catch(function () {}).then(ricarica);
+      })
+      .catch(function () {})
+      .then(ricarica);
   },
 
   /** Dopo il ricaricamento: dice se la versione è cambiata. */

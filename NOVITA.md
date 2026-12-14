@@ -1,5 +1,9 @@
 # Novità di GC Agenda
 
+## v1.11 — 14/12/2026
+- Corretto "🔄 Aggiorna app": dopo il ricaricamento poteva ricomparire la versione vecchia della pagina (senza il pulsante), perché il browser la teneva in memoria per qualche minuto. Ora prima aspetta che sia attivo il gestore offline aggiornato, che chiede sempre al sito i file nuovi, e poi ricarica.
+- File: `js/core/installa.js` (core 1.2), `js/config.js`, `sw.js`.
+
 ## v1.10 — 14/12/2026
 - Orario scolastico: le ore di lezione proposte vanno dalle 8:15 alle 14:15 (8:15–9:15, 9:15–10:15, … 13:15–14:15). Le ore già salvate con i vecchi orari di partenza (8:00, 9:00…) si aggiornano da sole.
 - File: `js/config.js`, `js/servizi/orario.js`, `sw.js`.
