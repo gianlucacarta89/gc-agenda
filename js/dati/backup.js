@@ -14,7 +14,7 @@ App.Backup = {
     var pacchetto = {
       app: App.Config.nome, versione: App.Config.versione,
       esportato: new Date().toISOString(),
-      impegni: d.impegni, serie: d.serie, impostazioni: d.impostazioni, note: d.note, attivita: d.attivita
+      impegni: d.impegni, serie: d.serie, impostazioni: d.impostazioni, note: d.note, attivita: d.attivita, clienti: d.clienti
     };
     var nome = 'gc-agenda_backup_' + App.Date.oggi() + '.json';
     App.Utils.scarica(nome, JSON.stringify(pacchetto, null, 1), 'application/json');
@@ -43,7 +43,7 @@ App.Backup = {
             if (!si) return ok(false);
             var note = (p.note && typeof p.note === 'object' && !Array.isArray(p.note)) ? p.note : {};
             App.Stato.sostituisci({ impegni: p.impegni, serie: p.serie, impostazioni: p.impostazioni, note: note,
-              attivita: Array.isArray(p.attivita) ? p.attivita : [] }).then(function () {
+              attivita: Array.isArray(p.attivita) ? p.attivita : [], clienti: Array.isArray(p.clienti) ? p.clienti : [] }).then(function () {
               App.Avvisi.toast('Backup importato.', 'ok');
               ok(true);
             });

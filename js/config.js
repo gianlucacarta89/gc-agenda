@@ -9,7 +9,7 @@ window.App = window.App || {};
 
 App.Config = {
   nome: 'GC Agenda',
-  versione: '1.14',
+  versione: '1.15',
   archivio: 'gc-agenda-db',          // nome dell'archivio: diverso per ogni app
 
   // Fascia oraria visibile e ammessa (ore intere)
@@ -31,6 +31,8 @@ App.Config = {
   suoneria: { ripetiOgniSec: 3, durataSec: 60, rimandaMin: 5 },
 
   // Categorie INIZIALI: l'ordine è quello della legenda e della scheda.
+  // gruppo = primo menu della scheda ("Tipo"); le voci dello stesso gruppo
+  // formano il secondo menu ("Impegno"), che compare se sono più di una.
   // Dall'app (🎨 Legenda → ✏️ Modifica legenda) si possono cambiare: quelle
   // modificate si salvano nei dati (e nel backup) e prendono il posto di queste.
   // gruppo: titolo nella legenda; colore: sfondo; testo: colore delle scritte
@@ -41,8 +43,8 @@ App.Config = {
     { id: 'deodato',      gruppo: 'Scuola Deodato', nome: 'Lezioni',                              colore: '#7b8088', testo: '#ffffff', lezione: true },
     { id: 'deodato-cdc',  gruppo: 'Scuola Deodato', nome: 'CdC, GLO, CdC straordinari',           colore: '#166534', testo: '#ffffff' },
     { id: 'deodato-coll', gruppo: 'Scuola Deodato', nome: 'Collegi, dipartimenti, colloqui',      colore: '#86efac', testo: '#0b3a1c' },
-    { id: 'personal',    gruppo: 'Lavoro e salute', nome: 'Lezioni personal',                     colore: '#7c3aed', testo: '#ffffff' },
-    { id: 'medico',      gruppo: 'Lavoro e salute', nome: 'Visite e analisi mediche',             colore: '#4fc3f7', testo: '#06283d' },
+    { id: 'personal',    gruppo: 'Lezioni personal', nome: 'Lezioni personal',                     colore: '#7c3aed', testo: '#ffffff' },
+    { id: 'medico',      gruppo: 'Visite e analisi mediche', nome: 'Visite e analisi mediche',             colore: '#4fc3f7', testo: '#06283d' },
     { id: 'altro',       gruppo: 'Altro',           nome: 'Altro / personale',                    colore: '#e7d8b9', testo: '#3d3320' }
   ],
 

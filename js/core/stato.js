@@ -15,17 +15,18 @@
  *                  categorie?: [ { id, gruppo, nome, colore, testo, lezione } ] }
  *   note       { 'AAAA-MM-GG': 'testo libero' }
  *   attivita[] { id, data, titolo, categoria, note, fonte? }  (tutta la giornata)
+ *   clienti[]  { id, nome }  elenco permanente dei clienti personal
  *   vacanze: { nome, dal, al, scuola? ('' o assente = tutte), fonte? }
  * ===================================================================== */
 window.App = window.App || {};
 
 App.Stato = {
-  CHIAVI: ['impegni', 'serie', 'impostazioni', 'note', 'attivita'],
+  CHIAVI: ['impegni', 'serie', 'impostazioni', 'note', 'attivita', 'clienti'],
 
-  dati: { impegni: [], serie: [], impostazioni: { anniScolastici: [] }, note: {}, attivita: [] },
+  dati: { impegni: [], serie: [], impostazioni: { anniScolastici: [] }, note: {}, attivita: [], clienti: [] },
 
   vuoti: function () {
-    return { impegni: [], serie: [], impostazioni: { anniScolastici: [] }, note: {}, attivita: [] };
+    return { impegni: [], serie: [], impostazioni: { anniScolastici: [] }, note: {}, attivita: [], clienti: [] };
   },
 
   carica: function () {
@@ -38,6 +39,7 @@ App.Stato = {
         if (v[2] && Array.isArray(v[2].anniScolastici)) d.impostazioni = v[2];
         if (v[3] && typeof v[3] === 'object' && !Array.isArray(v[3])) d.note = v[3];
         if (Array.isArray(v[4])) d.attivita = v[4];
+        if (Array.isArray(v[5])) d.clienti = v[5];
         self.dati = d;
       });
   },

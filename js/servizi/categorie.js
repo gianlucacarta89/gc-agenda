@@ -75,5 +75,21 @@ App.Categorie = {
   ripristina: function () {
     delete App.Stato.dati.impostazioni.categorie;
     return App.Stato.salva();
+  },
+
+  /**
+   * All'avvio: nelle legende modificate prima della v1.15, "Lavoro e salute"
+   * si divide in "Lezioni personal" e "Visite e analisi mediche" (menu Tipo).
+   * Restituisce true se ha cambiato qualcosa.
+   */
+  allinea: function () {
+    var l = App.Stato.dati.impostazioni.categorie, cambiato = false;
+    if (!Array.isArray(l)) return false;
+    l.forEach(function (c) {
+      if (c.gruppo !== 'Lavoro e salute') return;
+      if (c.id === 'personal') { c.gruppo = 'Lezioni personal'; cambiato = true; }
+      if (c.id === 'medico') { c.gruppo = 'Visite e analisi mediche'; cambiato = true; }
+    });
+    return cambiato;
   }
 };

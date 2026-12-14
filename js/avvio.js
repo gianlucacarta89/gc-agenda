@@ -14,7 +14,8 @@ App.Avvio = {
     App.Archivio.apri()
       .then(function () { return App.Stato.carica(); })
       .then(function () {
-        if (App.Attivita.allineaCalendari()) App.Stato.salva();
+        var a1 = App.Attivita.allineaCalendari(), a2 = App.Categorie.allinea();
+        if (a1 || a2) App.Stato.salva();
         App.UI.Barra.collega();
         App.UI.Settimana.vai(App.Date.oggi());
         App.UI.Suoneria.avvia();

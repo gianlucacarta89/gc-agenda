@@ -1,11 +1,14 @@
 /* =====================================================================
  * ui/scheda-impegno.js
  * Cosa fa:   finestra per creare, modificare, spostare ed eliminare un
- *            impegno (singolo o ripetuto). Gestisce anche la domanda
+ *            impegno (singolo o ripetuto). Menu "Tipo" (gruppi della legenda)
+ *            e "Impegno" (voci del gruppo). Gestisce anche la domanda
  *            "solo questo giorno / da questo giorno in poi" e il pulsante
  *            "Annulla" dopo ogni modifica.
  * Dipende:   config.js, core/*, servizi/impegni.js, servizi/ricorrenze.js,
  *            servizi/categorie.js, servizi/ics.js, servizi/attivita.js,
+ *            ui/scheda-personal.js (nuovo personal con l'elenco dei clienti),
+ *            ui/scheda-giornata.js (attività di tutta la giornata),
  *            ui/settimana.js
  * Usato da:  ui/settimana.js (tocco su griglia o impegno), ui/trascina.js,
  *            ui/barra.js (pulsante ＋ Nuovo)
@@ -35,16 +38,34 @@ App.UI.Scheda = {
                  link: '', ripeti: false, finoAl: '', soloScuola: false, avviso: null, giornata: true }, ev);
   },
 
+  /** Voci (secondo menu) di un tipo. */
+  _voci: function (gruppo, scelta) {
+    var U = App.Utils, g = App.Categorie.perGruppo().filter(function (x) { return x.gruppo === gruppo; })[0];
+    return (g ? g.voci : []).map(function (c) {
+      return '<option value="' + c.id + '"' + (c.id === scelta ? ' selected' : '') + '>' + U.esc(c.nome) + '</option>';
+    }).join('');
+  },
+
+  /** Imposta l'aspetto della scheda secondo il tipo scelto. */
+  _aggiornaTipo: function (f, ev) {
+    var modulo = f.querySelector('.modulo'), cat = f.querySelector('[name="categoria"]');
+    var g = App.Categorie.perGruppo().filter(function (x) { return x.gruppo === f.querySelector('[name="gruppo"]').value; })[0];
+    f.querySelector('.campo-voce').hidden = !g || g.voci.length < 2;
+    modulo.classList.toggle('modo-personal', !ev && cat.value === 'personal');
+    var c = App.Categorie.trova(cat.value);
+    modulo.style.setProperty('--colore-tipo', c ? c.colore : '#d1d5db');
+  },
+
   _html: function (v, ev) {
     var U = App.Utils, D = App.Date, C = App.Config;
-    var chips = App.Categorie.perGruppo().map(function (g) {
-      return '<div class="gruppo-chip"><span class="g-nome">' + U.esc(g.gruppo) + '</span><div class="chips">' +
-        g.voci.map(function (c) {
-          return '<label class="chip" style="--c:' + c.colore + ';--t:' + c.testo + '">' +
-            '<input type="radio" name="categoria" value="' + c.id + '"' + (v.categoria === c.id ? ' checked' : '') + '>' +
-            '<span><i></i>' + U.esc(c.nome) + '</span></label>';
-        }).join('') + '</div></div>';
+    var gruppi = App.Categorie.perGruppo();
+    var cat = App.Categorie.trova(v.categoria) || gruppi[0].voci[0];
+    var tipi = gruppi.map(function (g) {
+      return '<option value="' + U.esc(g.gruppo) + '"' + (g.gruppo === cat.gruppo ? ' selected' : '') + '>' + U.esc(g.gruppo) + '</option>';
     }).join('');
+    var menuTipo = '<div class="riga-campi menu-tipo">' +
+      '<label class="campo"><span>Tipo</span><select name="gruppo">' + tipi + '</select></label>' +
+      '<label class="campo campo-voce"><span>Impegno</span><select name="categoria">' + this._voci(cat.gruppo, cat.id) + '</select></label></div>';
     var infoSerie = '';
     if (ev && ev.tipo === 'serie') {
       var s = App.Impegni.trovaSerie(ev.rif);
@@ -53,10 +74,11 @@ App.UI.Scheda = {
         '. Stai modificando il giorno ' + D.italiana(ev.data) + '.</p>';
     }
     var min = D.hhmm(C.oraInizio * 60), max = D.hhmm(C.oraFine * 60);
-    return infoSerie +
+    return infoSerie + menuTipo +
+      (ev ? '' : '<div class="sezione-personal">' + App.UI.SchedaPersonal.html(v) + '</div>') +
+      '<div class="campi-normali">' +
       '<label class="campo"><span>Titolo</span><input name="titolo" maxlength="120" value="' + U.esc(v.titolo) +
-        '" placeholder="Es. Personal – Rossi, Parrucchiere"></label>' +
-      '<div class="campo"><span>Categoria</span>' + chips + '</div>' +
+        '" placeholder="Es. Visita dal dentista, Parrucchiere"></label>' +
       '<label class="spunta"><input type="checkbox" name="giornata"' + (v.giornata ? ' checked' : '') + '> 📌 Tutto il giorno, senza orario <small>(es. "Scrutini", "Colloqui")</small></label>' +
       '<div class="riga-campi">' +
         '<label class="campo"><span>Giorno</span><input type="date" name="data" value="' + v.data + '"></label>' +
@@ -64,12 +86,15 @@ App.UI.Scheda = {
         '<label class="campo solo-orario"><span>Alle</span><input type="time" name="fine" min="' + min + '" max="' + max + '" value="' + v.fine + '"></label>' +
       '</div>' +
       '<div class="solo-orario">' +
+      '<div class="solo-orario campi-ripeti">' +
       '<label class="spunta"><input type="checkbox" name="ripeti"' + (v.ripeti ? ' checked' : '') + '> 🔁 Ripeti ogni settimana</label>' +
       '<div class="ripeti-opzioni"' + (v.ripeti ? '' : ' hidden') + '>' +
         '<label class="campo"><span>Fino al <small>(vuoto = senza fine)</small></span><input type="date" name="finoAl" value="' + (v.finoAl || '') + '"></label>' +
         '<label class="spunta"><input type="checkbox" name="soloScuola"' + (v.soloScuola ? ' checked' : '') + '> 🏫 Solo nei periodi di scuola (salta le vacanze)</label>' +
       '</div>' +
-      this._htmlPromemoria(v) + '</div>' +
+      '</div></div>' +
+      '</div>' +                                  // fine campi-normali
+      '<div class="solo-orario">' + this._htmlPromemoria(v) + '</div>' +
       '<label class="campo"><span>Link <small>(facoltativo)</small></span><input name="link" inputmode="url" value="' + U.esc(v.link) + '" placeholder="https://…"></label>' +
       (v.link ? '<p class="apri-link"><a href="' + U.esc(App.Utils.link(v.link)) + '" target="_blank" rel="noopener">🔗 Apri il link</a></p>' : '') +
       '<label class="campo"><span>Note <small>(facoltative)</small></span><textarea name="note" rows="2">' + U.esc(v.note) + '</textarea></label>';
@@ -89,14 +114,16 @@ App.UI.Scheda = {
 
   _leggi: function (f) {
     var q = function (n) { return f.querySelector('[name="' + n + '"]'); };
-    var cat = f.querySelector('[name="categoria"]:checked');
-    return {
-      titolo: q('titolo').value, categoria: cat ? cat.value : '', data: q('data').value,
+    var v = {
+      titolo: q('titolo').value, categoria: q('categoria').value, data: q('data').value,
       inizio: q('inizio').value, fine: q('fine').value, note: q('note').value, link: q('link').value,
       ripeti: q('ripeti').checked, finoAl: q('finoAl').value, soloScuola: q('soloScuola').checked,
       avviso: q('suona').checked ? +q('preavviso').value : null, preavviso: +q('preavviso').value,
       giornata: q('giornata').checked
     };
+    var modulo = f.querySelector('.modulo') || f;
+    if (modulo.classList.contains('modo-personal')) v.personal = App.UI.SchedaPersonal.leggi(f);
+    return v;
   },
 
   _apri: function (v, ev) {
@@ -111,7 +138,9 @@ App.UI.Scheda = {
       html: '<form class="modulo' + (v.giornata ? ' giornata' : '') + '" onsubmit="return false">' + this._html(v, ev) + '</form>',
       pulsanti: pulsanti,
       aperta: function (f) {
-        self._collegaModulo(f);
+        self._collegaModulo(f, ev);
+        if (!ev) App.UI.SchedaPersonal.collega(f);
+        self._aggiornaTipo(f, ev);
         iniziale = JSON.stringify(self._leggi(f));
         if (!ev) f.querySelector('[name="titolo"]').focus();
       },
@@ -128,8 +157,8 @@ App.UI.Scheda = {
     });
   },
 
-  _collegaModulo: function (f) {
-    var D = App.Date, C = App.Config;
+  _collegaModulo: function (f, ev) {
+    var self = this, D = App.Date, C = App.Config;
     var q = function (n) { return f.querySelector('[name="' + n + '"]'); };
     var durata = D.minuti(q('fine').value) - D.minuti(q('inizio').value);
     q('inizio').addEventListener('change', function () {
@@ -148,6 +177,12 @@ App.UI.Scheda = {
       App.Utils.scarica(App.Ics.nomeFile(w), App.Ics.crea(w), 'text/calendar');
       App.Avvisi.toast('File del calendario scaricato: aprilo e scegli il calendario (es. Google Calendar) per aggiungere l\'impegno.', 'ok', null, 7000);
     };
+    q('gruppo').addEventListener('change', function () {
+      var g = q('gruppo').value;
+      q('categoria').innerHTML = self._voci(g, '');
+      self._aggiornaTipo(f, ev);
+    });
+    q('categoria').addEventListener('change', function () { self._aggiornaTipo(f, ev); });
     q('giornata').addEventListener('change', function () {
       f.querySelector('.modulo').classList.toggle('giornata', q('giornata').checked);
     });
@@ -155,8 +190,7 @@ App.UI.Scheda = {
       f.querySelector('.ripeti-opzioni').hidden = !q('ripeti').checked;
       if (!q('ripeti').checked) return;
       var anno = App.Ricorrenze.annoDi(q('data').value);
-      var cat = f.querySelector('[name="categoria"]:checked');
-      var lezione = cat && (App.Categorie.trova(cat.value) || {}).lezione;
+      var lezione = (App.Categorie.trova(q('categoria').value) || {}).lezione;
       if (anno && !q('finoAl').value) q('finoAl').value = anno.fine;
       if (anno && lezione) q('soloScuola').checked = true;
     });
@@ -181,31 +215,18 @@ App.UI.Scheda = {
     } });
   },
 
-  /** Salvataggio di un'attività di tutta la giornata (anche da/verso un impegno con orario). */
-  _salvaGiornata: function (v, ev) {
-    var self = this, A = App.Attivita;
-    var err = A.valida(v);
-    if (err) { App.Avvisi.toast(err, 'errore', null, 6000); return false; }
-    this._ultimaCategoria = v.categoria;
-    var esegui = function (modo) {
-      var snap = App.Stato.istantanea();
-      if (ev && ev.tipo === 'giornata') A.modifica(ev.rif, v);
-      else {
-        if (ev && ev.tipo === 'singolo') App.Impegni.eliminaSingolo(ev.rif);
-        if (ev && ev.tipo === 'serie') App.Impegni.eliminaGiornoSerie(ev.rif, ev.data, modo);
-        A.crea(v);
-      }
-      self._fatto(snap, 'Attività di tutta la giornata salvata.');
-      return true;
-    };
-    if (ev && ev.tipo === 'serie')
-      return this.chiediModo('trasformare').then(function (modo) { return modo ? esegui(modo) : false; });
-    return esegui();
-  },
-
   _salva: function (v, ev) {
     var self = this, I = App.Impegni;
-    if (v.giornata) return this._salvaGiornata(v, ev);
+    if (v.personal) {                              // nuovo personal: uno o più clienti
+      var P = App.UI.SchedaPersonal, e1 = P.valida(v.personal, v);
+      if (e1) { App.Avvisi.toast(e1, 'errore', null, 6000); return false; }
+      this._ultimaCategoria = v.categoria;
+      var s1 = App.Stato.istantanea();
+      v.personal.forEach(function (r) { I.crea(P.valori(r, v)); });
+      this._fatto(s1, v.personal.length === 1 ? 'Lezione di ' + v.personal[0].nome + ' salvata.' : v.personal.length + ' lezioni personal salvate.');
+      return true;
+    }
+    if (v.giornata) return App.UI.SchedaGiornata.salva(v, ev, this);
     if (ev && ev.tipo === 'giornata') {          // da "tutto il giorno" a impegno con orario
       var e = I.valida(v);
       if (e) { App.Avvisi.toast(e, 'errore', null, 6000); return false; }
@@ -235,16 +256,7 @@ App.UI.Scheda = {
 
   _elimina: function (ev) {
     var self = this, I = App.Impegni;
-    if (ev.tipo === 'giornata') {
-      return App.Avvisi.conferma('Eliminare l\'attività?', '"' + ev.titolo + '" del ' + App.Date.italiana(ev.data) + '.',
-        { si: '🗑️ Elimina', classe: 'rosso', icona: '🗑️' }).then(function (si) {
-        if (!si) return false;
-        var snap = App.Stato.istantanea();
-        App.Attivita.elimina(ev.rif);
-        self._fatto(snap, 'Attività eliminata.');
-        return true;
-      });
-    }
+    if (ev.tipo === 'giornata') return App.UI.SchedaGiornata.elimina(ev, this);
     if (ev.tipo === 'serie') {
       return this.chiediModo('eliminare', 'rosso').then(function (modo) {
         if (!modo) return false;

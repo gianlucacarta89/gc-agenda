@@ -1,4 +1,4 @@
-# MAPPA di GC Agenda (v1.14)
+# MAPPA di GC Agenda (v1.15)
 
 Indice dei file: cosa c'è dentro e quale parte dell'app ne dipende.
 Ordine di caricamento in `index.html`: config → core → servizi (festivita prima di ricorrenze) → dati → ui → avvio.
@@ -42,6 +42,7 @@ Ordine di caricamento in `index.html`: config → core → servizi (festivita pr
 | `js/servizi/orario.js` | orario scolastico: griglia dalle lezioni in agenda, controlli, salvataggio come serie (unisce ore consecutive, sostituisce da una data) | `fasce`, `daAgenda`, `valida`, `salva`, `serieDa` |
 | `js/servizi/orario-lettura.js` | legge l'orario da Word (celle), foto/PDF (posizione delle parole sotto i giorni) o testo; corregge errori OCR; riconosce se un testo è un orario | `leggi`, `daGriglia`, `daParole`, `daTesto`, `classe`, `fasciaDa`, `sembraOrario` |
 | `js/servizi/attivita.js` | attività di tutta la giornata; carica i calendari pronti (anno, chiusure per scuola, attività) senza doppioni | `delGiorno`, `crea`, `modifica`, `elimina`, `valida`, `giaPresente`, `caricaCalendario` |
+| `js/servizi/clienti.js` | elenco permanente dei clienti personal | `elenco`, `trova`, `aggiungi`, `sostituisci` |
 | `js/servizi/festivita.js` | giorni rossi: domenica, feste fisse di config, Pasqua e Pasquetta | `pasqua`, `festaDi`, `rosso` |
 | `js/servizi/ricorrenze.js` | anni scolastici, vacanze e feste (le lezioni "solo scuola" le saltano); giorni in cui cade una serie; eventi di un periodo | `annoDi`, `vacanzaDi`, `giornoDiScuola`, `cadeIl`, `haGiorni`, `eventiPeriodo` |
 | `js/servizi/affiancamento.js` | colonne per impegni sovrapposti | `disponi` |
@@ -63,7 +64,10 @@ Ordine di caricamento in `index.html`: config → core → servizi (festivita pr
 |---|---|---|
 | `js/ui/settimana.js` | disegna la settimana, giorni rossi con nome della festa, 📝 sui giorni con nota, linea dell'ora attuale, tocco su spazio vuoto o impegno | griglia |
 | `js/ui/trascina.js` | trascinamento (mouse subito, tocco con pressione lunga 0,45 s), scatto 5 min | spostare un impegno trascinandolo |
-| `js/ui/scheda-impegno.js` | finestra nuovo/modifica/elimina, 🔔 suoneria e preavviso, 📲 file .ics, domanda "solo questo giorno / da questo in poi", toast con ↩️ Annulla | ＋ Nuovo, tocco su un impegno |
+| `js/ui/scheda-personal.js` | nella scheda del nuovo personal: elenco clienti con giorno, orario e 🔁 per ognuno; aggiungi cliente | ＋ Nuovo → Tipo "Lezioni personal" |
+| `js/ui/scheda-giornata.js` | salva/elimina attività di tutta la giornata dalla scheda | 📌 Tutto il giorno |
+| `js/ui/clienti.js` | finestra 👥 Clienti personal (aggiungi, rinomina, togli) | ⚙️ → 👥 Gestisci clienti |
+| `js/ui/scheda-impegno.js` | finestra nuovo/modifica/elimina, menu Tipo e Impegno, 🔔 suoneria e preavviso, 📲 file .ics, domanda "solo questo giorno / da questo in poi", toast con ↩️ Annulla | ＋ Nuovo, tocco su un impegno |
 | `js/ui/note-giorno.js` | finestra 📝 Note del giorno (salva, cancella, conferma se non salvata) | tocco sull'intestazione di un giorno |
 | `js/ui/suoneria.js` | suono (Web Audio), vibrazione, finestra 🔔 Promemoria, controllo ogni 15 s, prova | ⚙️ → ▶️ Prova suoneria, promemoria |
 | `js/ui/importa.js` | finestra 📥 Importa: file/testo/link, proposte da controllare, aggiunta con ↩️ Annulla; se è un orario propone 🏫 | 📥 Importa |
@@ -80,6 +84,7 @@ Ordine di caricamento in `index.html`: config → core → servizi (festivita pr
 - `impostazioni`: `{ anniScolastici: [ { id, nome, inizio, fine, vacanze: [ { nome, dal, al } ] } ], categorie?: [ { id, gruppo, nome, colore, testo, lezione } ] }` (senza `categorie` si usano quelle di config.js); `fasce?: { idCategoria: [ { inizio, fine } ] }` ore di lezione ricordate per scuola
 - `note`: `{ 'AAAA-MM-GG': 'testo libero' }`
 - `attivita`: `[ { id, data, titolo, categoria, note, fonte? } ]` attività di tutta la giornata
+- `clienti`: `[ { id, nome } ]` clienti personal
 - vacanze degli anni scolastici: `{ nome, dal, al, scuola? ('' = tutte), fonte? }`
 - `suonati` (salvato a parte, non nel backup): promemoria già suonati negli ultimi 3 giorni
 

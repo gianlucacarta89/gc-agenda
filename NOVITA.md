@@ -1,5 +1,11 @@
 # Novità di GC Agenda
 
+## v1.15 — 14/12/2026
+- Scheda del nuovo impegno: menu "Tipo" (Scuola Othoca, Scuola Deodato, Lezioni personal, Visite e analisi mediche, Altro) e, per le scuole, menu "Impegno" (Lezioni, CdC/GLO, Collegi/riunioni). Il colore del tipo si vede accanto al menu.
+- Lezioni personal: elenco dei clienti; si spuntano uno o più nomi e accanto a ognuno si sceglie giorno, orario e 🔁 settimanale (anche alla stessa ora). Clienti nuovi si aggiungono al volo; elenco completo in ⚙️ Impostazioni → 👥 Gestisci clienti. I clienti sono nel backup.
+- Visite e Altro: titolo scritto a mano, come prima.
+- File: nuovi `js/servizi/clienti.js`, `js/ui/scheda-personal.js`, `js/ui/scheda-giornata.js`, `js/ui/clienti.js`; modificati `js/ui/scheda-impegno.js`, `js/servizi/categorie.js`, `js/core/stato.js`, `js/dati/backup.js`, `js/ui/impostazioni.js`, `js/avvio.js`, `js/config.js`, `index.html`, `sw.js`, `css/componenti.css`, `css/telefono.css`.
+
 ## v1.14 — 14/12/2026
 - Vacanze di Natale (23/12–6/1), Martedì grasso (9/2) e vacanze di Pasqua (25–30/3) sono del calendario regionale della Sardegna: ora valgono per tutte e due le scuole, anche per le lezioni della Deodato. Restano solo della Othoca: 2/11, 8/2, 29–30/4.
 - Chi aveva già caricato il calendario Othoca viene corretto da solo all'apertura.

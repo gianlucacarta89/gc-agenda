@@ -5,7 +5,7 @@
  *            Modifica legenda, backup.
  * Dipende:   core/*, servizi/ricorrenze.js, dati/backup.js, ui/settimana.js,
  *            ui/modifica-legenda.js, ui/suoneria.js, ui/orario-scuola.js,
- *            dati/calendari.js, servizi/attivita.js
+ *            dati/calendari.js, servizi/attivita.js, ui/clienti.js
  * Usato da:  ui/barra.js (pulsante ⚙️)
  * ===================================================================== */
 window.App = window.App || {};
@@ -73,6 +73,8 @@ App.UI.Impostazioni = {
       '<div class="riga-pulsanti">' + App.Calendari.map(function (c, i) {
         return '<button class="btn btn-blu" data-cal="' + i + '">📅 Carica calendario ' + App.Utils.esc(c.nome) + '</button>';
       }).join('') + '</div>' +
+      '<h3>👥 Clienti personal</h3><p>Nomi proposti quando crei una lezione personal.</p>' +
+      '<button class="btn btn-blu" id="imp-clienti">👥 Gestisci clienti</button>' +
       '<h3>🎨 Legenda</h3><p>Nomi e colori delle voci della legenda.</p>' +
       '<button class="btn btn-blu" id="imp-legenda">✏️ Modifica legenda</button>' +
       '<h3>🔔 Suoneria</h3><p>Suona solo con l\'app aperta e il dispositivo acceso. Prova il volume:</p>' +
@@ -152,6 +154,7 @@ App.UI.Impostazioni = {
     };
     f.querySelector('#imp-aggiorna').onclick = function () { chiudi(null); App.Installa.aggiorna(); };
     f.querySelector('#imp-prova').onclick = function () { App.UI.Suoneria.prova(); };
+    f.querySelector('#imp-clienti').onclick = function () { App.UI.Clienti.apri(); };
     f.querySelector('#imp-legenda').onclick = function () { App.UI.ModificaLegenda.apri(); };
     f.querySelector('#imp-esporta').onclick = function () { App.Backup.esporta(); };
     f.querySelector('#imp-importa').onchange = function (e) {
