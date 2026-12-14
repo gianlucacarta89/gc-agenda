@@ -9,7 +9,7 @@ window.App = window.App || {};
 
 App.Config = {
   nome: 'GC Agenda',
-  versione: '1.9',
+  versione: '1.10',
   archivio: 'gc-agenda-db',          // nome dell'archivio: diverso per ogni app
 
   // Fascia oraria visibile e ammessa (ore intere)
@@ -78,8 +78,8 @@ App.Config = {
 
   // Orario scolastico: ore di lezione proposte la prima volta (poi si ricordano per scuola)
   fasceScuola: [
-    { inizio: '08:00', fine: '09:00' }, { inizio: '09:00', fine: '10:00' }, { inizio: '10:00', fine: '11:00' },
-    { inizio: '11:00', fine: '12:00' }, { inizio: '12:00', fine: '13:00' }, { inizio: '13:00', fine: '14:00' }
+    { inizio: '08:15', fine: '09:15' }, { inizio: '09:15', fine: '10:15' }, { inizio: '10:15', fine: '11:15' },
+    { inizio: '11:15', fine: '12:15' }, { inizio: '12:15', fine: '13:15' }, { inizio: '13:15', fine: '14:15' }
   ],
   giorniScuola: 6,                   // lunedì–sabato
 

@@ -1,4 +1,4 @@
-# MAPPA di GC Agenda (v1.9)
+# MAPPA di GC Agenda (v1.10)
 
 Indice dei file: cosa c'è dentro e quale parte dell'app ne dipende.
 Ordine di caricamento in `index.html`: config → core → servizi (festivita prima di ricorrenze) → dati → ui → avvio.

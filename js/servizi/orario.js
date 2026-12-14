@@ -17,6 +17,9 @@ App.Orario = {
   /** Ore di lezione ricordate per la scuola, o quelle di config. */
   fasce: function (categoria) {
     var f = (App.Stato.dati.impostazioni.fasce || {})[categoria];
+    // le ore ricordate uguali a quelle vecchie di partenza (8:00, 9:00…) lasciano il posto alle nuove
+    var vecchie = '08:00,09:00,10:00,11:00,12:00,13:00';
+    if (f && f.length && f.map(function (x) { return x.inizio; }).join(',') === vecchie) f = null;
     return App.Utils.copia(f && f.length ? f : App.Config.fasceScuola);
   },
 

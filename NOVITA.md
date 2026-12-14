@@ -1,5 +1,9 @@
 # Novità di GC Agenda
 
+## v1.10 — 14/12/2026
+- Orario scolastico: le ore di lezione proposte vanno dalle 8:15 alle 14:15 (8:15–9:15, 9:15–10:15, … 13:15–14:15). Le ore già salvate con i vecchi orari di partenza (8:00, 9:00…) si aggiornano da sole.
+- File: `js/config.js`, `js/servizi/orario.js`, `sw.js`.
+
 ## v1.9 — 14/12/2026
 - 🏫 Orario da foto, PDF o Word molto più preciso: ogni classe va nel giorno della colonna sotto cui si trova, quindi le caselle vuote non fanno più scivolare le classi; da Word si leggono le celle della tabella.
 - Corretti gli errori tipici della lettura delle foto: "12, 22…" letti al posto di "1ª, 2ª…", "SN" al posto di "5N"; le linee della griglia si tolgono anche se la foto è un po' storta.
