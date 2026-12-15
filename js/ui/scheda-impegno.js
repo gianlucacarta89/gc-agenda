@@ -163,6 +163,7 @@ App.UI.Scheda = {
     var durata = D.minuti(q('fine').value) - D.minuti(q('inizio').value);
     q('inizio').addEventListener('change', function () {
       var a = D.minuti(q('inizio').value);
+      if (q('categoria').value === 'personal') durata = C.durataPersonal;   // lezione personal: un'ora
       if (!isNaN(a) && durata > 0) q('fine').value = D.hhmm(Math.min(a + durata, C.oraFine * 60));
     });
     q('fine').addEventListener('change', function () {

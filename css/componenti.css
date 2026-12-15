@@ -193,6 +193,7 @@
 .pers-app { display: grid; grid-template-columns: minmax(0, 1.2fr) auto auto auto 2.2em; gap: 6px; align-items: center; }
 .pers-riga:not(.scelta) .pers-app ~ .pers-app { display: none; }
 .pers-app .btn-mini { justify-self: end; }
+.pers-fine { color: var(--testo-tenue); font-size: .9rem; white-space: nowrap; }
 .pers-riga.scelta { border-color: #7c3aed; background: #f5f0ff; }
 .pers-riga input[type=date], .pers-riga input[type=time] { font: inherit; font-size: .9rem; padding: 6px; border: 1px solid var(--bordo); border-radius: 7px; min-width: 0; }
 .pers-riga input:disabled { opacity: .45; }

@@ -9,13 +9,14 @@ window.App = window.App || {};
 
 App.Config = {
   nome: 'GC Agenda',
-  versione: '1.17',
+  versione: '1.18',
   archivio: 'gc-agenda-db',          // nome dell'archivio: diverso per ogni app
 
   // Fascia oraria visibile e ammessa (ore intere)
   oraInizio: 6,
   oraFine: 22,
   durataPredefinita: 60,             // minuti di un nuovo impegno
+  durataPersonal: 60,                // minuti di una lezione personal (la fine si calcola da sola)
   passoTrascina: 5,                  // minuti di scatto quando si trascina
 
   // Promemoria: preavvisi tra cui scegliere (minuti prima dell'inizio)

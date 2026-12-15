@@ -3,7 +3,8 @@
  * Cosa fa:   nella scheda del NUOVO impegno, quando il tipo è "Lezioni
  *            personal": elenco dei clienti. Si spuntano uno o più nomi; per
  *            ogni cliente si scrivono uno o più appuntamenti (giorno, orario,
- *            🔁 settimanale) con "＋ Altro appuntamento". Anche alla stessa
+ *            🔁 settimanale) con "＋ Altro appuntamento". La lezione dura
+ *            un'ora: si sceglie solo l'inizio. Anche alla stessa
  *            ora di altri clienti. Ogni appuntamento diventa un impegno con
  *            il nome del cliente. Si può aggiungere un cliente nuovo al volo.
  * Dipende:   config.js, core/*, servizi/clienti.js, servizi/impegni.js
@@ -21,6 +22,12 @@ App.UI.SchedaPersonal = {
       '<div id="pers-elenco">' + this._righe({}) + '</div></div>' +
       '<div class="pers-nuovo"><input id="pers-nome" maxlength="60" placeholder="Nuovo cliente (nome e cognome)">' +
       '<button type="button" class="btn btn-blu" id="pers-aggiungi">＋ Aggiungi</button></div>';
+  },
+
+  /** Fine della lezione: un'ora dopo l'inizio (durataPersonal in config.js). */
+  _fine: function (inizio) {
+    var a = App.Date.minuti(inizio);
+    return isNaN(a) ? '--:--' : App.Date.hhmm(a + App.Config.durataPersonal);
   },
 
   _nuovoAppuntamento: function (da) {
@@ -41,7 +48,7 @@ App.UI.SchedaPersonal = {
         return '<div class="pers-app" data-k="' + k + '">' +
           '<input type="date" data-c="data" value="' + a.data + '"' + dis + '>' +
           '<input type="time" data-c="inizio" min="' + min + '" max="' + max + '" value="' + a.inizio + '"' + dis + '>' +
-          '<input type="time" data-c="fine" min="' + min + '" max="' + max + '" value="' + a.fine + '"' + dis + '>' +
+          '<span class="pers-fine">→ ' + self._fine(a.inizio) + '</span>' +
           '<label class="spunta piccola" title="Ripeti ogni settimana"><input type="checkbox" data-c="ripeti"' + (a.ripeti ? ' checked' : '') + dis + '> 🔁 ogni sett.</label>' +
           (s.app.length > 1 ? '<button type="button" class="btn-mini rosso" data-togli-app="' + k + '" title="Togli questo appuntamento"' + dis + '>✕</button>' : '<span></span>') +
           '</div>';
@@ -55,12 +62,12 @@ App.UI.SchedaPersonal = {
 
   /** Stato attuale di tutte le righe. */
   _stato: function (f) {
-    var out = {};
+    var self = this, out = {};
     f.querySelectorAll('.pers-riga').forEach(function (r) {
       var app = [];
       r.querySelectorAll('.pers-app').forEach(function (a) {
         var q = function (c) { return a.querySelector('[data-c="' + c + '"]'); };
-        app.push({ data: q('data').value, inizio: q('inizio').value, fine: q('fine').value, ripeti: q('ripeti').checked });
+        app.push({ data: q('data').value, inizio: q('inizio').value, fine: self._fine(q('inizio').value), ripeti: q('ripeti').checked });
       });
       out[r.dataset.id] = { si: r.querySelector('[data-c="si"]').checked, app: app };
     });
@@ -68,18 +75,14 @@ App.UI.SchedaPersonal = {
   },
 
   collega: function (f) {
-    var self = this, D = App.Date, C = App.Config, box = f.querySelector('#pers-elenco');
+    var self = this, D = App.Date, box = f.querySelector('#pers-elenco');
     var ridisegna = function (stato) { box.innerHTML = self._righe(stato); };
 
     box.addEventListener('change', function (e) {
       var t = e.target;
       if (t.dataset.c === 'si') return ridisegna(self._stato(f));   // attiva/disattiva i campi
-      if (t.dataset.c === 'inizio') {                                // la fine segue l'inizio (stessa durata)
-        var fine = t.closest('.pers-app').querySelector('[data-c="fine"]');
-        var a = D.minuti(t.value), b = D.minuti(fine.value), a0 = D.minuti(t.defaultValue);
-        var dur = (!isNaN(b) && !isNaN(a0) && b > a0) ? b - a0 : C.durataPredefinita;
-        if (!isNaN(a)) { fine.value = D.hhmm(Math.min(a + dur, C.oraFine * 60)); t.defaultValue = t.value; fine.defaultValue = fine.value; }
-      }
+      if (t.dataset.c === 'inizio')                                  // la lezione dura sempre un'ora
+        t.closest('.pers-app').querySelector('.pers-fine').textContent = '→ ' + self._fine(t.value);
     });
 
     box.addEventListener('click', function (e) {
@@ -127,15 +130,19 @@ App.UI.SchedaPersonal = {
 
   /** Valori per un impegno; "comune" porta tipo, note, link e suoneria della scheda. */
   valori: function (r, comune) {
-    return { titolo: r.nome, categoria: comune.categoria, data: r.data, inizio: r.inizio, fine: r.fine,
+    return { titolo: r.nome, categoria: comune.categoria, data: r.data, inizio: r.inizio, fine: this._fine(r.inizio),
              note: comune.note, link: comune.link, ripeti: r.ripeti, finoAl: '', soloScuola: false, avviso: comune.avviso };
   },
 
   /** Controlla tutti gli appuntamenti. Restituisce l'errore o null. */
   valida: function (righe, comune) {
     if (!righe.length) return 'Spunta almeno un cliente (o aggiungilo con ＋ Aggiungi).';
+    var C = App.Config, D = App.Date, ultima = D.hhmm(C.oraFine * 60 - C.durataPersonal);
     for (var i = 0; i < righe.length; i++) {
-      var err = App.Impegni.valida(this.valori(righe[i], comune));
+      var ini = D.minuti(righe[i].inizio);
+      var err = (!isNaN(ini) && ini + C.durataPersonal > C.oraFine * 60)
+        ? 'la lezione dura un\'ora: può iniziare al massimo alle ' + ultima + '.'
+        : App.Impegni.valida(this.valori(righe[i], comune));
       if (err) return righe[i].nome + (App.Date.valida(righe[i].data) ? ' (' + App.Date.breve(righe[i].data) + ')' : '') + ': ' + err;
     }
     return null;

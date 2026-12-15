@@ -1,5 +1,9 @@
 # Novità di GC Agenda
 
+## v1.18 — 15/12/2026
+- Lezioni personal: durano un'ora. Nella scheda si sceglie solo l'ora di inizio; la fine si calcola da sola e si vede accanto (es. "→ 19:00"). Anche modificando un personal già inserito, la fine segue l'inizio di un'ora.
+- File: `js/ui/scheda-personal.js`, `js/ui/scheda-impegno.js`, `js/config.js` (`durataPersonal`), `css/componenti.css`, `sw.js`.
+
 ## v1.17 — 15/12/2026
 - Data più chiara: al posto del calendario del browser, la data per esteso in italiano ("mar 15 dic"; l'anno compare se non è quello in corso), su una riga sua, con ◀ ▶ per il giorno prima e dopo; toccandola si apre il calendario del mese (da lunedì, oggi evidenziato, domeniche e feste in rosso). Anche "📅 Vai a data" usa questo calendario.
 - File: nuovo `js/ui/campo-data.js`; modificati `js/ui/barra.js`, `js/avvio.js`, `index.html`, `sw.js`, `css/componenti.css`, `js/config.js`.
