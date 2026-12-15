@@ -9,7 +9,7 @@ window.App = window.App || {};
 
 App.Config = {
   nome: 'GC Agenda',
-  versione: '1.19',
+  versione: '1.20',
   archivio: 'gc-agenda-db',          // nome dell'archivio: diverso per ogni app
 
   // Fascia oraria visibile e ammessa (ore intere)

@@ -1,5 +1,10 @@
 # Novità di GC Agenda
 
+## v1.20 — 15/12/2026
+- Minuti ogni 15 anche quando si modifica una lezione personal già inserita.
+- "＋ Altro appuntamento": propone il giorno dopo (stesso orario), non più la settimana dopo.
+- File: `js/ui/campo-ora.js`, `js/ui/scheda-impegno.js`, `js/ui/scheda-personal.js`, `js/config.js`, `sw.js`.
+
 ## v1.19 — 15/12/2026
 - Lezioni personal: i minuti dell'inizio si scelgono ogni 15 minuti (00, 15, 30, 45). Gli altri impegni restano al minuto.
 - File: `js/ui/campo-ora.js`, `js/ui/scheda-personal.js`, `js/config.js` (`passoPersonal`), `sw.js`.

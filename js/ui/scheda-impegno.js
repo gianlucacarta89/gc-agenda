@@ -52,6 +52,9 @@ App.UI.Scheda = {
     var g = App.Categorie.perGruppo().filter(function (x) { return x.gruppo === f.querySelector('[name="gruppo"]').value; })[0];
     f.querySelector('.campo-voce').hidden = !g || g.voci.length < 2;
     modulo.classList.toggle('modo-personal', !ev && cat.value === 'personal');
+    // personal: minuti ogni 15 anche quando si modifica una lezione già inserita
+    var passo = cat.value === 'personal' ? App.Config.passoPersonal : 1;
+    ['inizio', 'fine'].forEach(function (n) { App.UI.CampoOra.passo(f.querySelector('[name="' + n + '"]'), passo); });
     var c = App.Categorie.trova(cat.value);
     modulo.style.setProperty('--colore-tipo', c ? c.colore : '#d1d5db');
   },

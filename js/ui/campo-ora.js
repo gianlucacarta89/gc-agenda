@@ -44,10 +44,7 @@ App.UI.CampoOra = {
     for (var h = C.oraInizio; h <= C.oraFine; h++) opz += '<option value="' + this._due(h) + '">' + this._due(h) + '</option>';
     ore.innerHTML = opz;
     // passo dei minuti dall'attributo step (in secondi) del campo: es. step="900" = ogni 15 minuti
-    var passo = Math.max(1, Math.round((+inp.getAttribute('step') || 60) / 60));
-    opz = '<option value="">--</option>';
-    for (var m = 0; m < 60; m += passo) opz += '<option value="' + this._due(m) + '">' + this._due(m) + '</option>';
-    min.innerHTML = opz;
+    this._minuti(min, Math.max(1, Math.round((+inp.getAttribute('step') || 60) / 60)));
     var due = document.createElement('b');
     due.textContent = ':';
     box.appendChild(ore); box.appendChild(due); box.appendChild(min);
@@ -80,6 +77,23 @@ App.UI.CampoOra = {
       set: function (v) { V.set.call(this, v); mostra(); }
     });
     new MutationObserver(mostra).observe(inp, { attributes: true, attributeFilter: ['disabled'] });
+    inp._mostraOra = mostra;
+    inp._menuMinuti = min;
     mostra();
+  },
+
+  _minuti: function (sel, passo) {
+    var opz = '<option value="">--</option>';
+    for (var m = 0; m < 60; m += passo) opz += '<option value="' + this._due(m) + '">' + this._due(m) + '</option>';
+    sel.innerHTML = opz;
+  },
+
+  /** Cambia il passo dei minuti di un campo già trasformato (es. 15 per i personal, 1 per gli altri). */
+  passo: function (inp, minuti) {
+    if (!inp) return;
+    inp.setAttribute('step', minuti * 60);
+    if (!inp._menuMinuti) return this._uno(inp);   // non ancora trasformato: lo fa adesso, con il passo giusto
+    this._minuti(inp._menuMinuti, minuti);
+    inp._mostraOra();
   }
 };

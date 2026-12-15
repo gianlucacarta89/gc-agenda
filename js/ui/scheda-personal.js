@@ -90,9 +90,9 @@ App.UI.SchedaPersonal = {
       if (!b) return;
       var r = b.closest('.pers-riga'), stato = self._stato(f), s = stato[r.dataset.id];
       if (b.hasAttribute('data-agg-app')) {
-        // il nuovo appuntamento parte dall'ultimo: stesso orario, una settimana dopo
+        // il nuovo appuntamento parte dall'ultimo: stesso orario, il giorno dopo
         var ult = s.app[s.app.length - 1], nuovo = self._nuovoAppuntamento(ult);
-        if (D.valida(ult.data)) nuovo.data = D.aggiungiGiorni(ult.data, 7);
+        if (D.valida(ult.data)) nuovo.data = D.aggiungiGiorni(ult.data, 1);
         s.app.push(nuovo);
         ridisegna(stato);
       } else if (b.dataset.togliApp !== undefined) {
