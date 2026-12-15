@@ -9,7 +9,7 @@ window.App = window.App || {};
 
 App.Config = {
   nome: 'GC Agenda',
-  versione: '1.20',
+  versione: '1.21',
   archivio: 'gc-agenda-db',          // nome dell'archivio: diverso per ogni app
 
   // Fascia oraria visibile e ammessa (ore intere)
@@ -113,6 +113,7 @@ App.Config = {
       'Tocca il nome di un giorno (es. MAR 15) per scrivere le sue note: i giorni con una nota mostrano 📝.',
       'Le attività senza orario (es. scrutini, colloqui) sono "📌 Tutto il giorno": compaiono come etichette colorate sotto la data. Toccale per modificarle.',
       'Le chiusure di una scuola (in ⚙️ Impostazioni) valgono solo per le lezioni di quella scuola; quelle per "Tutte le scuole" valgono per tutte.',
+      'Per cambiare settimana fai scorrere il dito sulla griglia: verso sinistra la settimana dopo, verso destra quella prima.',
       'Per spostare un impegno: aprilo e cambia giorno o ora, oppure trascinalo (sul tablet tieni premuto un attimo, poi trascina).',
       'Gli impegni ripetuti (🔁) si ripetono ogni settimana fino alla data scelta. Con "solo nei periodi di scuola" saltano vacanze, giorni rossi e giorni fuori dall\'anno scolastico.',
       'In rosso: domeniche, feste nazionali, Pasqua e Pasquetta, Sa Die de sa Sardigna e Sant\'Archelao. Il nome della festa compare sotto il numero del giorno.',

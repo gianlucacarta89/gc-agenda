@@ -83,3 +83,10 @@
   padding: 2px 8px; border-radius: 6px; font-size: .75rem; white-space: nowrap; font-weight: 600;
 }
 .blocco.fantasma { overflow: visible; }
+
+/* cambio settimana con il dito: il browser non sposta la pagina in orizzontale */
+.agenda { touch-action: pan-y; }
+.agenda.entra-destra .ag-corpo, .agenda.entra-destra .ag-testa { animation: entra-da-destra .22s ease-out; }
+.agenda.entra-sinistra .ag-corpo, .agenda.entra-sinistra .ag-testa { animation: entra-da-sinistra .22s ease-out; }
+@keyframes entra-da-destra { from { transform: translateX(40px); opacity: .4; } }
+@keyframes entra-da-sinistra { from { transform: translateX(-40px); opacity: .4; } }

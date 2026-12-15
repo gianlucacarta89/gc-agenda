@@ -1,5 +1,9 @@
 # Novità di GC Agenda
 
+## v1.21 — 15/12/2026
+- Cambio settimana facendo scorrere il dito sulla griglia (sinistra = settimana dopo, destra = settimana prima), con un piccolo scorrimento visivo. Lo scorrimento verticale e il trascinamento degli impegni funzionano come prima.
+- File: nuovo `js/ui/scorri.js`; modificati `js/ui/settimana.js`, `css/agenda.css`, `index.html`, `sw.js`, `js/config.js`.
+
 ## v1.20 — 15/12/2026
 - Minuti ogni 15 anche quando si modifica una lezione personal già inserita.
 - "＋ Altro appuntamento": propone il giorno dopo (stesso orario), non più la settimana dopo.

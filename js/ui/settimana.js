@@ -9,6 +9,7 @@
  * Dipende:   config.js, core/utils.js, core/date.js,
  *            servizi/ricorrenze.js, servizi/affiancamento.js, servizi/festivita.js,
  *            servizi/categorie.js, servizi/note-giorno.js, servizi/attivita.js,
+ *            ui/scorri.js (cambio settimana con il dito),
  *            ui/note-giorno.js,
  *            ui/scheda-impegno.js, ui/trascina.js
  * Usato da:  ui/barra.js, avvio.js, e chiunque cambi i dati (ridisegna)
@@ -144,5 +145,6 @@ App.UI.Settimana = {
       App.UI.Scheda.nuovo(col.dataset.data, App.Date.hhmm(m));
     });
     App.UI.Trascina.collega(box);
+    App.UI.Scorri.collega(box);
   }
 };
