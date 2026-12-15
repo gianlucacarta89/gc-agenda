@@ -81,7 +81,7 @@ App.UI.Scheda = {
         '" placeholder="Es. Visita dal dentista, Parrucchiere"></label>' +
       '<label class="spunta"><input type="checkbox" name="giornata"' + (v.giornata ? ' checked' : '') + '> 📌 Tutto il giorno, senza orario <small>(es. "Scrutini", "Colloqui")</small></label>' +
       '<div class="riga-campi">' +
-        '<label class="campo"><span>Giorno</span><input type="date" name="data" value="' + v.data + '"></label>' +
+        '<label class="campo campo-giorno"><span>Giorno</span><input type="date" name="data" value="' + v.data + '"></label>' +
         '<label class="campo solo-orario"><span>Dalle</span><input type="time" name="inizio" min="' + min + '" max="' + max + '" value="' + v.inizio + '"></label>' +
         '<label class="campo solo-orario"><span>Alle</span><input type="time" name="fine" min="' + min + '" max="' + max + '" value="' + v.fine + '"></label>' +
       '</div>' +

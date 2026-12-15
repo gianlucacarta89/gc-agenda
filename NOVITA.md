@@ -1,5 +1,9 @@
 # Novità di GC Agenda
 
+## v1.17 — 15/12/2026
+- Data più chiara: al posto del calendario del browser, la data per esteso in italiano ("mar 15 dic"; l'anno compare se non è quello in corso), su una riga sua, con ◀ ▶ per il giorno prima e dopo; toccandola si apre il calendario del mese (da lunedì, oggi evidenziato, domeniche e feste in rosso). Anche "📅 Vai a data" usa questo calendario.
+- File: nuovo `js/ui/campo-data.js`; modificati `js/ui/barra.js`, `js/avvio.js`, `index.html`, `sw.js`, `css/componenti.css`, `js/config.js`.
+
 ## v1.16 — 15/12/2026
 - Lezioni personal: per ogni cliente spuntato "＋ Altro appuntamento" aggiunge altri giorni e orari (proposto la settimana dopo, stesso orario); ✕ toglie un appuntamento.
 - Ora più semplice: al posto del quadrante del browser, due menu "ore : minuti" (al minuto, es. 16:22), in tutte le finestre.

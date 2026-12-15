@@ -4,7 +4,8 @@
  *            data, 📥 Importa, 🎨 Legenda, ⚙️ Impostazioni), il pulsante ＋ Nuovo
  *            e 🔄 Aggiorna app nel piè di pagina.
  * Dipende:   config.js, core/date.js, ui/settimana.js, ui/scheda-impegno.js,
- *            ui/legenda.js, ui/impostazioni.js, ui/importa.js, core/installa.js
+ *            ui/legenda.js, ui/impostazioni.js, ui/importa.js, core/installa.js,
+ *            ui/campo-data.js
  * Usato da:  avvio.js
  * ===================================================================== */
 window.App = window.App || {};
@@ -19,12 +20,9 @@ App.UI.Barra = {
     $('btn-succ').onclick = function () { W.vai(D.aggiungiGiorni(W.lunedi, 7)); };
     $('btn-oggi').onclick = function () { W.vai(D.oggi()); };
 
-    var data = $('inp-data');
     $('btn-data').onclick = function () {
-      data.value = W.lunedi;
-      try { data.showPicker(); } catch (e) { data.focus(); data.click(); }
+      App.UI.CampoData.scegli(W.lunedi).then(function (d) { if (d && D.valida(d)) W.vai(d); });
     };
-    data.onchange = function () { if (D.valida(data.value)) W.vai(data.value); };
 
     $('btn-importa').onclick = function () { App.UI.Importa.apri(); };
     $('btn-legenda').onclick = function () { App.UI.Legenda.apri(); };

@@ -1,4 +1,4 @@
-# MAPPA di GC Agenda (v1.16)
+# MAPPA di GC Agenda (v1.17)
 
 Indice dei file: cosa c'è dentro e quale parte dell'app ne dipende.
 Ordine di caricamento in `index.html`: config → core → servizi (festivita prima di ricorrenze) → dati → ui → avvio.
@@ -63,6 +63,7 @@ Ordine di caricamento in `index.html`: config → core → servizi (festivita pr
 | File | Scopo | Parte dell'app |
 |---|---|---|
 | `js/ui/campo-ora.js` | sostituisce il selettore dell'ora del browser con due menu ore : minuti (si applica da solo a ogni campo ora) | tutte le finestre con un orario |
+| `js/ui/campo-data.js` | data per esteso con ◀ ▶ e calendario del mese al posto di quello del browser; `scegli()` per 📅 Vai a data | tutti i campi data, 📅 Vai a data |
 | `js/ui/settimana.js` | disegna la settimana, giorni rossi con nome della festa, 📝 sui giorni con nota, linea dell'ora attuale, tocco su spazio vuoto o impegno | griglia |
 | `js/ui/trascina.js` | trascinamento (mouse subito, tocco con pressione lunga 0,45 s), scatto 5 min | spostare un impegno trascinandolo |
 | `js/ui/scheda-personal.js` | nella scheda del nuovo personal: elenco clienti; per ognuno uno o più appuntamenti (giorno, orario, 🔁); aggiungi cliente | ＋ Nuovo → Tipo "Lezioni personal" |

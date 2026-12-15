@@ -10,7 +10,6 @@
 
 @media (max-width: 760px) {
   .pers-app { grid-template-columns: 1fr 1fr; }
-  .pers-app input[type=date] { grid-column: 1 / -1; }
   .imp-campi { grid-template-columns: 1fr 1fr 1fr; }
   .imp-campi select { grid-column: 1 / -1; }
 }
