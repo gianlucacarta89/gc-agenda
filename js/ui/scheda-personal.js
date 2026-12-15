@@ -47,7 +47,7 @@ App.UI.SchedaPersonal = {
       var righe = s.app.map(function (a, k) {
         return '<div class="pers-app" data-k="' + k + '">' +
           '<input type="date" data-c="data" value="' + a.data + '"' + dis + '>' +
-          '<input type="time" data-c="inizio" min="' + min + '" max="' + max + '" value="' + a.inizio + '"' + dis + '>' +
+          '<input type="time" data-c="inizio" step="' + (App.Config.passoPersonal * 60) + '" min="' + min + '" max="' + max + '" value="' + a.inizio + '"' + dis + '>' +
           '<span class="pers-fine">→ ' + self._fine(a.inizio) + '</span>' +
           '<label class="spunta piccola" title="Ripeti ogni settimana"><input type="checkbox" data-c="ripeti"' + (a.ripeti ? ' checked' : '') + dis + '> 🔁 ogni sett.</label>' +
           (s.app.length > 1 ? '<button type="button" class="btn-mini rosso" data-togli-app="' + k + '" title="Togli questo appuntamento"' + dis + '>✕</button>' : '<span></span>') +

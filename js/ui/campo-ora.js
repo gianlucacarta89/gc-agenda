@@ -2,7 +2,7 @@
  * ui/campo-ora.js
  * Cosa fa:   al posto del selettore dell'ora del browser (il quadrante,
  *            scomodo sul tablet) mostra due menu semplici: ore e minuti
- *            (al minuto, es. 16:22). Il campo originale resta nascosto e
+ *            (al minuto, es. 16:22; con step="900" sul campo, ogni 15 minuti). Il campo originale resta nascosto e
  *            tiene il valore 'HH:MM': il resto dell'app non cambia.
  *            Si applica da solo a ogni campo dell'ora che compare.
  * Dipende:   config.js
@@ -43,8 +43,10 @@ App.UI.CampoOra = {
     var opz = '<option value="">--</option>';
     for (var h = C.oraInizio; h <= C.oraFine; h++) opz += '<option value="' + this._due(h) + '">' + this._due(h) + '</option>';
     ore.innerHTML = opz;
+    // passo dei minuti dall'attributo step (in secondi) del campo: es. step="900" = ogni 15 minuti
+    var passo = Math.max(1, Math.round((+inp.getAttribute('step') || 60) / 60));
     opz = '<option value="">--</option>';
-    for (var m = 0; m < 60; m++) opz += '<option value="' + this._due(m) + '">' + this._due(m) + '</option>';
+    for (var m = 0; m < 60; m += passo) opz += '<option value="' + this._due(m) + '">' + this._due(m) + '</option>';
     min.innerHTML = opz;
     var due = document.createElement('b');
     due.textContent = ':';
@@ -56,6 +58,7 @@ App.UI.CampoOra = {
     var mostra = function () {
       var p = /^(\d{2}):(\d{2})$/.exec(V.get.call(inp) || '');
       if (p && !ore.querySelector('option[value="' + p[1] + '"]')) ore.insertAdjacentHTML('beforeend', '<option value="' + p[1] + '">' + p[1] + '</option>');
+      if (p && !min.querySelector('option[value="' + p[2] + '"]')) min.insertAdjacentHTML('beforeend', '<option value="' + p[2] + '">' + p[2] + '</option>');
       ore.value = p ? p[1] : '';
       min.value = p ? p[2] : '';
       ore.disabled = min.disabled = inp.disabled;
