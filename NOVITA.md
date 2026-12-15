@@ -1,5 +1,10 @@
 # Novità di GC Agenda
 
+## v1.16 — 15/12/2026
+- Lezioni personal: per ogni cliente spuntato "＋ Altro appuntamento" aggiunge altri giorni e orari (proposto la settimana dopo, stesso orario); ✕ toglie un appuntamento.
+- Ora più semplice: al posto del quadrante del browser, due menu "ore : minuti" (al minuto, es. 16:22), in tutte le finestre.
+- File: nuovo `js/ui/campo-ora.js`; modificati `js/ui/scheda-personal.js`, `js/avvio.js`, `index.html`, `sw.js`, `css/componenti.css`, `css/telefono.css`, `js/config.js`.
+
 ## v1.15 — 14/12/2026
 - Scheda del nuovo impegno: menu "Tipo" (Scuola Othoca, Scuola Deodato, Lezioni personal, Visite e analisi mediche, Altro) e, per le scuole, menu "Impegno" (Lezioni, CdC/GLO, Collegi/riunioni). Il colore del tipo si vede accanto al menu.
 - Lezioni personal: elenco dei clienti; si spuntano uno o più nomi e accanto a ognuno si sceglie giorno, orario e 🔁 settimanale (anche alla stessa ora). Clienti nuovi si aggiungono al volo; elenco completo in ⚙️ Impostazioni → 👥 Gestisci clienti. I clienti sono nel backup.

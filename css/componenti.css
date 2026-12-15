@@ -155,7 +155,7 @@
 .imp-riga.gia { background: #fafafa; }
 .imp-riga.sbagliata { border-color: var(--rosso); background: #fdf2f2; }
 .imp-spunta input { width: 22px; height: 22px; accent-color: var(--verde); }
-.imp-campi { display: grid; grid-template-columns: 9.5em 6.8em 6.8em minmax(0, 1fr); gap: 6px; }
+.imp-campi { display: grid; grid-template-columns: 9.5em auto auto minmax(0, 1fr); gap: 6px; }
 .imp-campi .imp-titolo { grid-column: 1 / -1; order: -1; font-weight: 600; }
 .imp-campi input, .imp-campi select { font: inherit; font-size: .9rem; padding: 6px 7px; border: 1px solid var(--bordo); border-radius: 7px; min-width: 0; background: #fff; }
 .imp-giornata { grid-column: span 2; align-self: center; font-size: .85rem; color: var(--testo-tenue); }
@@ -188,15 +188,24 @@
 .modulo.modo-personal .campi-normali, .modulo.modo-personal .campi-ripeti { display: none; }
 .modulo:not(.modo-personal) .sezione-personal { display: none; }
 .campi-normali { display: flex; flex-direction: column; gap: 12px; }
-.pers-riga { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; align-items: center;
-  padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 8px; margin-bottom: 6px;
-  grid-template-areas: "nome nome rip" "data ini fin"; }
-.pers-riga .pers-nome { grid-area: nome; }
-.pers-riga .pers-rip { grid-area: rip; justify-self: end; }
-.pers-riga [data-c=data] { grid-area: data; } .pers-riga [data-c=inizio] { grid-area: ini; } .pers-riga [data-c=fine] { grid-area: fin; }
+.pers-riga { padding: 6px 8px; border: 1px solid var(--bordo); border-radius: 8px; margin-bottom: 6px; display: flex; flex-direction: column; gap: 6px; }
+.pers-testa { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pers-app { display: grid; grid-template-columns: minmax(0, 1.2fr) auto auto auto 2.2em; gap: 6px; align-items: center; }
+.pers-riga:not(.scelta) .pers-app ~ .pers-app { display: none; }
+.pers-app .btn-mini { justify-self: end; }
 .pers-riga.scelta { border-color: #7c3aed; background: #f5f0ff; }
 .pers-riga input[type=date], .pers-riga input[type=time] { font: inherit; font-size: .9rem; padding: 6px; border: 1px solid var(--bordo); border-radius: 7px; min-width: 0; }
 .pers-riga input:disabled { opacity: .45; }
 .pers-nome { font-weight: 600; }
 .pers-nuovo, .cl-riga { display: flex; gap: 8px; margin-top: 6px; }
 .pers-nuovo input, .cl-riga input { flex: 1; font: inherit; padding: 9px 10px; border: 1px solid var(--bordo); border-radius: 8px; min-width: 0; }
+
+/* ---- ora con due menu (ore : minuti) al posto del quadrante */
+.ora-nascosta { display: none !important; }
+.campo-ora { display: inline-flex; align-items: center; gap: 3px; }
+.campo-ora select { font: inherit; font-size: 1rem; padding: 8px 4px; min-height: 42px; border: 1px solid var(--bordo); border-radius: 8px;
+  background: #fff; text-align: center; min-width: 3.6em; }
+.campo-ora select:disabled { opacity: .45; }
+.campo-ora b { font-weight: 700; }
+.os-ora .campo-ora { display: flex; margin-top: 2px; }
+.os-ora .campo-ora select { min-height: 34px; padding: 4px 2px; font-size: .85rem; min-width: 3.2em; }

@@ -1,4 +1,4 @@
-# MAPPA di GC Agenda (v1.15)
+# MAPPA di GC Agenda (v1.16)
 
 Indice dei file: cosa c'è dentro e quale parte dell'app ne dipende.
 Ordine di caricamento in `index.html`: config → core → servizi (festivita prima di ricorrenze) → dati → ui → avvio.
@@ -62,9 +62,10 @@ Ordine di caricamento in `index.html`: config → core → servizi (festivita pr
 ## ui/ (interfaccia)
 | File | Scopo | Parte dell'app |
 |---|---|---|
+| `js/ui/campo-ora.js` | sostituisce il selettore dell'ora del browser con due menu ore : minuti (si applica da solo a ogni campo ora) | tutte le finestre con un orario |
 | `js/ui/settimana.js` | disegna la settimana, giorni rossi con nome della festa, 📝 sui giorni con nota, linea dell'ora attuale, tocco su spazio vuoto o impegno | griglia |
 | `js/ui/trascina.js` | trascinamento (mouse subito, tocco con pressione lunga 0,45 s), scatto 5 min | spostare un impegno trascinandolo |
-| `js/ui/scheda-personal.js` | nella scheda del nuovo personal: elenco clienti con giorno, orario e 🔁 per ognuno; aggiungi cliente | ＋ Nuovo → Tipo "Lezioni personal" |
+| `js/ui/scheda-personal.js` | nella scheda del nuovo personal: elenco clienti; per ognuno uno o più appuntamenti (giorno, orario, 🔁); aggiungi cliente | ＋ Nuovo → Tipo "Lezioni personal" |
 | `js/ui/scheda-giornata.js` | salva/elimina attività di tutta la giornata dalla scheda | 📌 Tutto il giorno |
 | `js/ui/clienti.js` | finestra 👥 Clienti personal (aggiungi, rinomina, togli) | ⚙️ → 👥 Gestisci clienti |
 | `js/ui/scheda-impegno.js` | finestra nuovo/modifica/elimina, menu Tipo e Impegno, 🔔 suoneria e preavviso, 📲 file .ics, domanda "solo questo giorno / da questo in poi", toast con ↩️ Annulla | ＋ Nuovo, tocco su un impegno |

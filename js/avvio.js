@@ -16,6 +16,7 @@ App.Avvio = {
       .then(function () {
         var a1 = App.Attivita.allineaCalendari(), a2 = App.Categorie.allinea();
         if (a1 || a2) App.Stato.salva();
+        App.UI.CampoOra.avvia();
         App.UI.Barra.collega();
         App.UI.Settimana.vai(App.Date.oggi());
         App.UI.Suoneria.avvia();
